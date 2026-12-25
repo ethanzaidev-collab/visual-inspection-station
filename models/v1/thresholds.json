@@ -3,33 +3,38 @@
     "scratch": {
       "review": 0.5,
       "reject": 0.5,
-      "guard": 0.172,
+      "below": 0.172,
+      "above": 0.172,
       "offset": 1.2
     },
     "edge_chip": {
       "review": 0.15,
       "reject": 0.5,
-      "guard": 0.327,
+      "below": 0.327,
+      "above": 0.327,
       "offset": 0.255
     },
     "stain": {
       "review": 0.15,
       "reject": 0.5,
-      "guard": 0.1,
+      "below": 0.1,
+      "above": 0.1,
       "offset": 0.27
     }
   },
   "anomaly": {
     "plain": 9.1931,
-    "marked": 0.3726
+    "marked": 0.3726,
+    "tone": 16.4785
   },
   "anomaly_strict": {
     "plain": 7.2185,
-    "marked": 0.3517
+    "marked": 0.3517,
+    "tone": 7.9776
   },
-  "hole_guard_mm": 0.045,
+  "hole_below_mm": 0.045,
+  "hole_above_mm": 0.045,
   "hole_max_fit_error_mm": 0.04,
   "hole_max_offset_mm": 0.15,
-  "hole_bias_mm": 0.0426,
-  "strict_score_factor": 0.5
+  "hole_bias_mm": 0.0426
 }
