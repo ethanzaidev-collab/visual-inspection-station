@@ -1,0 +1,8 @@
+{
+  "metal": [-0.42, 0.42, "too dark", "too bright"],
+  "sharpness": [-0.45, 0.45, "too blurred", "too noisy"],
+  "typical": [-9, 2.0, "", "too different from the pictures the station was calibrated with"],
+  "x": [-25, 25, "too far left", "too far right"],
+  "y": [-25, 25, "too far up", "too far down"],
+  "angle": [-6, 6, "turned too far", "turned too far"]
+}

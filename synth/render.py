@@ -382,13 +382,16 @@ class _Scene:
         return (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
-def render(kind: str, seed, camera: Camera | None = None) -> Render:
-    """Draws a part. ``kind`` is "good" or the one defect that makes it a reject."""
+def render(kind: str, seed, camera: Camera | None = None, scratch_mm: float | None = None) -> Render:
+    """Draws a part. ``kind`` is "good" or the one defect that makes it a reject.
+
+    ``scratch_mm`` sets the length of a scratch. No split uses it: it is there to show a part at the limit.
+    """
     rng = np.random.default_rng(seed)
     s = _Scene(rng, camera or Camera())
     marks: dict = {}
     if kind == "scratch":
-        s.truth["scratch_length_mm"] = s.scratch(_log_u(rng, *SCRATCH_BAD), faint=False)
+        s.truth["scratch_length_mm"] = s.scratch(scratch_mm or _log_u(rng, *SCRATCH_BAD), faint=False)
     elif kind == "stain":
         s.truth["stain_area_mm2"] = s.stain(_log_u(rng, *STAIN_BAD))
     elif kind == "edge_chip":

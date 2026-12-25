@@ -12,12 +12,15 @@ import numpy as np
 import onnxruntime as ort
 
 from inspection import registry
-from inspection.anomaly import AnomalyScores, Bank, marked_cells
-from inspection.decision import Decision, Thresholds, cannot_inspect, decide
+from inspection.anomaly import TONE_REACH, AnomalyScores, Bank, marked_cells
+from inspection.decision import Decision, OperatingPoint, Thresholds, cannot_inspect, decide, not_judged
+from inspection.drift import picture_stats, unusable
 from inspection.locate import Located, PartNotFound, locate
 from inspection.regions import CLASSES, Region, find_regions
 
 MARKS = [CLASSES.index("scratch"), CLASSES.index("stain")]
+CALIBRATED = OperatingPoint()
+STAIN = [CLASSES.index("stain")]
 
 
 def session(path: Path, threads: int) -> ort.InferenceSession:
@@ -34,6 +37,7 @@ class Evidence:
     located: Located
     regions: list[Region]
     anomaly: AnomalyScores
+    stats: dict[str, float]
 
 
 @dataclass
@@ -44,12 +48,14 @@ class Result:
 
 
 class Inspector:
-    def __init__(self, folder: Path, thresholds: Thresholds | None = None, threads: int | None = None):
-        self.card = registry.verified_card(folder)
+    def __init__(self, folder: Path, thresholds: Thresholds | None = None, threads: int | None = None, verify: bool = True):
+        # Only the training code passes verify=False, for a model that has no card yet.
+        self.card = registry.verified_card(folder) if verify else {}
         self.name = folder.name
         self.thresholds = thresholds or Thresholds.from_dict(json.loads((folder / "thresholds.json").read_text()))
         n = threads or int(os.environ.get("INSPECT_THREADS", "0")) or min(8, os.cpu_count() or 1)
         self.threads = n
+        self.reference = json.loads((folder / "reference.json").read_text()) if (folder / "reference.json").exists() else None
         self._segmenter = session(folder / "segmenter.onnx", n)
         self._features = session(folder / "features.onnx", n)
         self._bank = Bank.load(folder / "bank.npz")
@@ -68,19 +74,24 @@ class Inspector:
         regions = find_regions(maps)
         t.append(time.perf_counter())
         feats = self._features.run(None, {"crop": crop})[0][0]
-        scores = self._bank.score(feats, marked_cells(maps[MARKS], feats.shape[:2]))
+        grid = feats.shape[:2]
+        scores = self._bank.score(feats, marked_cells(maps[MARKS], grid), found.crop, marked_cells(maps[STAIN], grid, TONE_REACH))
         t.append(time.perf_counter())
         steps = dict(zip(("locate", "known_defects", "anomaly"), np.diff(t) * 1000, strict=True))
-        return Evidence(found, regions, scores), steps
+        return Evidence(found, regions, scores, picture_stats(image, found, scores.typical)), steps
 
-    def judge(self, ev: Evidence, *, strict: bool = False) -> Decision:
-        return decide(ev.regions, ev.located.holes, ev.anomaly, self.thresholds, strict=strict)
+    def judge(self, ev: Evidence, point: OperatingPoint = CALIBRATED) -> Decision:
+        fault = self.fault(ev)
+        return not_judged(fault) if fault else decide(ev.regions, ev.located.holes, ev.anomaly, self.thresholds.at(point))
 
-    def inspect(self, image: np.ndarray, *, strict: bool = False) -> Result:
+    def fault(self, ev: Evidence) -> str | None:
+        return unusable(ev.stats, self.reference) if self.reference else None
+
+    def inspect(self, image: np.ndarray, point: OperatingPoint = CALIBRATED) -> Result:
         t0 = time.perf_counter()
         try:
             ev, steps = self.examine(image)
-            decision = self.judge(ev, strict=strict)
+            decision = self.judge(ev, point)
         except PartNotFound as e:
             ev, steps, decision = None, {}, cannot_inspect(str(e))
         steps["total"] = (time.perf_counter() - t0) * 1000
