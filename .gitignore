@@ -21,3 +21,5 @@ var/
 dist/
 *.tar
 *.pt
+web/node_modules/
+node_modules/

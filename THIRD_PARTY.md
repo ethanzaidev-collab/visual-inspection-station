@@ -3,8 +3,12 @@
 | What | Where | Source | License |
 |---|---|---|---|
 | ResNet-18 weights, first three stages | `models/*/features.onnx` | [timm/resnet18.a1_in1k](https://huggingface.co/timm/resnet18.a1_in1k), exported to ONNX without other changes | Apache-2.0, text in `licenses/Apache-2.0.txt` |
+| Barlow Semi Condensed, the typeface of the pages | `inspection/pages/assets/*.woff2` | [Fontsource](https://fontsource.org/fonts/barlow-semi-condensed), by Jeremy Tribby | SIL Open Font License 1.1, text in `licenses/OFL-1.1-Barlow.txt` |
+| Svelte's runtime, compiled into the pages | `inspection/pages/assets/*.js` | [svelte.dev](https://svelte.dev) | MIT, text in `licenses/MIT-Svelte.txt` |
 
 The weights were trained by their authors on ImageNet. No ImageNet picture is included here.
+
+Building the pages uses Vite, which brings lightningcss (MPL-2.0). It is a build tool: none of it is in this repository or in the built pages.
 
 The method of the anomaly check follows PatchCore (Roth et al., "Towards Total Recall in Industrial Anomaly Detection", CVPR 2022). The code is written for this project.
 
