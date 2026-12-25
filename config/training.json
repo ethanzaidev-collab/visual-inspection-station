@@ -1,0 +1,38 @@
+{
+  "full": {
+    "train_split": "train",
+    "calibration_splits": [
+      "val"
+    ],
+    "seed": 0,
+    "segmenter": {
+      "epochs": 14,
+      "batch": 32,
+      "lr": 0.003,
+      "width": 16
+    },
+    "features": {
+      "reuse_active": false,
+      "bank_size": 3000
+    },
+    "proxy_split": "val_proxy"
+  },
+  "tiny": {
+    "train_split": "tiny",
+    "calibration_splits": [
+      "tiny"
+    ],
+    "seed": 0,
+    "threads": 2,
+    "segmenter": {
+      "epochs": 6,
+      "batch": 6,
+      "lr": 0.005,
+      "width": 8
+    },
+    "features": {
+      "reuse_active": true,
+      "bank_size": 300
+    }
+  }
+}
