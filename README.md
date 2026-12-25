@@ -33,7 +33,8 @@ curl -H "X-API-Key: <the key>" --data-binary @data/samples/scratch-0.png http://
 ## Train a model
 
 ```bash
-pip install -r requirements-train.txt --extra-index-url https://download.pytorch.org/whl/cpu
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   # the CPU build
+pip install -r requirements-train.txt
 python -m training.run --name v2
 ```
 

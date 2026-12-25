@@ -10,7 +10,7 @@ from importlib.metadata import distributions
 BAD = re.compile(r"\b(A?GPL|LGPL|SSPL|MPL|EUPL|CC[- ]BY[- ]NC|non-?commercial)|GNU (Affero|Lesser|General)|Mozilla Public", re.I)
 # Checked by hand; the package metadata alone does not settle these.
 REVIEWED = {
-    "certifi": "MPL-2.0 covers the list of certificates it carries; a development tool (httpx) pulls it in",
+    "setuptools": "MIT; older versions ship the license file without naming it in their metadata",
 }
 
 

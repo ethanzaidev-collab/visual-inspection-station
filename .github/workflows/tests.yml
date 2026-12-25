@@ -38,7 +38,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install -r requirements-train.txt -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements-train.txt -r requirements-dev.txt
       - name: Licenses of everything installed
         run: python -m tools.check_licenses
       - name: Draw, train, export, calibrate
