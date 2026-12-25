@@ -188,6 +188,10 @@ def test_what_a_review_teaches():
     box = [76, 96, 124, 108]
     chip = mask_from_review(maps, {"good": False, "kind": "edge_chip", "box": box})
     assert chip[1, 50:52, 40:60].all() and not chip[0].any() and chip[2, 100:110, 150:160].all()
+    maps[0, 50:52, 40:60] = 0.9  # now seen clearly, as the wrong thing: the person's word replaces it
+    chip = mask_from_review(maps, {"good": False, "kind": "edge_chip", "box": box})
+    assert chip[1, 50:52, 40:60].all() and not chip[0].any()
+    maps[0, 50:52, 40:60] = 0.4
     good = mask_from_review(maps, {"good": True, "kind": None, "box": None})
     assert not good[:2].any() and good[2].sum() == 100
     assert mask_from_review(maps, {"good": False, "kind": "other", "box": box}) is None
