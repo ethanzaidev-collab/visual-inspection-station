@@ -87,10 +87,12 @@ def _epoch_order(rng, masks_present, n):
     return rng.permutation(np.concatenate(picks))
 
 
-def train(crops, masks, *, epochs, batch=32, lr=3e-3, width=16, seed=0, log=print) -> tuple[Segmenter, list[dict]]:
+def train(crops, masks, *, epochs, batch=32, lr=3e-3, width=16, seed=0, log=print, start=None) -> tuple[Segmenter, list[dict]]:
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     net = Segmenter(masks.shape[1], width).to(memory_format=torch.channels_last)
+    if start is not None:
+        net.load_state_dict(start)
     opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=1e-4)
     steps = (len(crops) // batch + 1) * epochs
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps, pct_start=0.15)

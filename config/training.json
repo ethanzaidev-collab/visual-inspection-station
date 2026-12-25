@@ -1,38 +1,28 @@
 {
   "full": {
-    "train_split": "train",
-    "calibration_splits": [
-      "val"
-    ],
+    "splits": {"train": "train", "val": "val", "proxy": "val_proxy", "gate": "gate"},
     "seed": 0,
-    "segmenter": {
-      "epochs": 14,
-      "batch": 32,
-      "lr": 0.003,
-      "width": 16
-    },
-    "features": {
-      "reuse_active": false,
-      "bank_size": 3000
-    },
-    "proxy_split": "val_proxy"
+    "segmenter": {"epochs": 14, "batch": 32, "lr": 0.003, "width": 16},
+    "reuse_active_features": false,
+    "bank_size": 3000
+  },
+  "retrain": {
+    "splits": {"train": "train", "val": "val", "proxy": "val_proxy", "gate": "gate"},
+    "seed": 0,
+    "segmenter": {"epochs": 2, "batch": 32, "lr": 0.0001, "width": 16},
+    "parts_from_train": 1200,
+    "repeat_reviewed": 8,
+    "extra_bank_cells": 400
   },
   "tiny": {
-    "train_split": "tiny",
-    "calibration_splits": [
-      "tiny"
-    ],
+    "splits": {"train": "tiny", "val": "tiny", "proxy": "tiny", "gate": "tiny"},
     "seed": 0,
     "threads": 2,
-    "segmenter": {
-      "epochs": 6,
-      "batch": 6,
-      "lr": 0.005,
-      "width": 8
-    },
-    "features": {
-      "reuse_active": true,
-      "bank_size": 300
-    }
+    "segmenter": {"epochs": 6, "batch": 6, "lr": 0.005, "width": 8},
+    "reuse_active_features": true,
+    "bank_size": 300,
+    "parts_from_train": 40,
+    "repeat_reviewed": 2,
+    "extra_bank_cells": 50
   }
 }

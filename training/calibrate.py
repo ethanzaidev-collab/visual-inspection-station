@@ -2,43 +2,54 @@
 
 from __future__ import annotations
 
-import os
-from concurrent.futures import ThreadPoolExecutor
+import gzip
+import json
 
 import numpy as np
 
 from inspection.decision import LIMIT_KEY, AnomalyLimits, ClassRule, Thresholds
-from inspection.metrics import summarise
+from inspection.evidence import pack
 from inspection.pipeline import Inspector
 from inspection.regions import CLASSES
 from inspection.spec import PART
-from synth.dataset import pixel_hash, read_manifest
+from synth.dataset import pixel_hash, pool, read_manifest
 from synth.render import render
 
 # How many good parts may be sent to review by each check, as a share of all good parts.
 BUDGET = {"per_class": 0.003, "anomaly_per_scale": 0.004, "anomaly_strict_per_scale": 0.03}
 MIN_GUARD = 0.10
 
-_NEVER = AnomalyLimits(1e9, 1e9)
+_NEVER = AnomalyLimits(1e9, 1e9, 1e9)
 OPEN = Thresholds(
-    classes={c: ClassRule(0.1, 0.5, MIN_GUARD) for c in CLASSES}, anomaly=_NEVER, anomaly_strict=_NEVER,
-    hole_guard_mm=0.06, hole_max_fit_error_mm=0.04, hole_max_offset_mm=0.15, hole_bias_mm=0.0,
+    classes={c: ClassRule(0.1, 0.5, MIN_GUARD, MIN_GUARD) for c in CLASSES}, anomaly=_NEVER, anomaly_strict=_NEVER,
+    hole_below_mm=0.06, hole_above_mm=0.06, hole_max_fit_error_mm=0.04, hole_max_offset_mm=0.15, hole_bias_mm=0.0,
 )  # fmt: skip
 
 
-def collect(folder, splits, thresholds: Thresholds):
-    """Everything the station measures on every part of the splits, before thresholds are applied."""
-    station = Inspector(folder, thresholds, threads=1)
-    rows = [r for s in splits for r in read_manifest(s)]
+_station: Inspector | None = None  # one per worker process
 
-    def one(row):
-        r = render(row["kind"], row["seed"])
-        if pixel_hash(r.image) != row["pixels_sha256"]:
-            raise RuntimeError(f"{row['id']} differs from its manifest")
-        return station.examine(r.image)[0]
 
-    with ThreadPoolExecutor(min(16, os.cpu_count() or 2)) as pool:
-        return rows, list(pool.map(one, rows))
+def _load(folder, thresholds):
+    global _station
+    _station = Inspector(folder, thresholds, threads=1, verify=False)
+
+
+def _examine(row):
+    r = render(row["kind"], row["seed"])
+    if pixel_hash(r.image) != row["pixels_sha256"]:
+        raise RuntimeError(f"{row['id']} differs from its manifest")
+    ev = _station.examine(r.image)[0]
+    ev.located.crop = None  # large, and not needed again
+    return ev
+
+
+def collect(folder, split: str, thresholds: Thresholds):
+    """Everything the station measures on every part of a split, before thresholds are applied."""
+    if split == "test":
+        raise PermissionError("the test split is sealed: only eval/run_sealed.py may read it")
+    rows = read_manifest(split)
+    with pool(initializer=_load, initargs=(folder, thresholds)) as p:
+        return rows, list(p.map(_examine, rows, chunksize=8))
 
 
 def _threshold(worst_good: np.ndarray, budget: float, low: float, high: float) -> float:
@@ -66,7 +77,7 @@ def _size_rule(rows, evidence, kind) -> tuple[float, float]:
     if len(near) < 20:
         return 0.0, 0.25
     offset = float(np.median([m.size**0.5 - t**0.5 if m.unit == "mm2" else m.size - t for m, t in near]))
-    rule = ClassRule(0.1, 0.5, 0.0, offset)
+    rule = ClassRule(0.1, 0.5, offset=offset)
     off = np.array([abs(rule.corrected(m) - t) / max(t, limit) for m, t in near])
     return round(offset, 3), round(float(np.clip(np.percentile(off, 99), MIN_GUARD, 0.5)), 3)
 
@@ -84,7 +95,7 @@ def choose(rows, evidence) -> Thresholds:
     classes = {}
     for c in CLASSES:
         offset, band = _size_rule(rows, evidence, c)
-        size_of, limit = ClassRule(0.1, 0.5, band, offset).corrected, PART.acceptance[LIMIT_KEY[c]]
+        size_of, limit = ClassRule(0.1, 0.5, offset=offset).corrected, PART.acceptance[LIMIT_KEY[c]]
 
         def worst(share, c=c, size_of=size_of, limit=limit):
             """Per good part: the score of its most suspicious region of this class that is big enough to matter."""
@@ -93,23 +104,28 @@ def choose(rows, evidence) -> Thresholds:
             )
 
         review = _threshold(worst(1 - band), BUDGET["per_class"], 0.15, 0.5)
-        classes[c] = ClassRule(review, max(review, _threshold(worst(1 + band), 0.0, 0.5, 0.9)), band, offset)
+        classes[c] = ClassRule(review, max(review, _threshold(worst(1 + band), 0.0, 0.5, 0.9)), band, band, offset)
 
     plain = np.array([e.anomaly.plain_score for e in good])
     marked = np.array([e.anomaly.marked_score for e in good if e.anomaly.marked.any()])
+    tone = np.array([e.anomaly.tone_score for e in good])
 
     def limits(budget):
         # Without a single allowed mark to learn from, any marked cell has to go to a person.
         of_marks = float(np.quantile(marked, 1 - budget)) if len(marked) else 0.01
-        return AnomalyLimits(round(float(np.quantile(plain, 1 - budget)), 4), round(of_marks, 4))
+        return AnomalyLimits(
+            *(round(float(x), 4) for x in (np.quantile(plain, 1 - budget), of_marks, np.quantile(tone, 1 - budget)))
+        )
 
     chosen = Thresholds(
         classes=classes, anomaly=limits(BUDGET["anomaly_per_scale"]), anomaly_strict=limits(BUDGET["anomaly_strict_per_scale"]),
-        hole_guard_mm=round(guard, 3), hole_max_fit_error_mm=0.04, hole_max_offset_mm=0.15, hole_bias_mm=round(bias, 4),
+        hole_below_mm=round(guard, 3), hole_above_mm=round(guard, 3), hole_max_fit_error_mm=0.04, hole_max_offset_mm=0.15, hole_bias_mm=round(bias, 4),
     )  # fmt: skip
     return Thresholds.from_dict(chosen.as_dict())
 
 
-def report(rows, evidence, folder, thresholds) -> dict:
-    station = Inspector(folder, thresholds, threads=1)
-    return summarise([r["kind"] for r in rows], [station.judge(e).verdict for e in evidence])
+def keep(path, rows, evidence):
+    """Stores what was measured on a split, so that any operating point can be tried on it later."""
+    parts = [{"id": r["id"], "kind": r["kind"], "evidence": pack(e)} for r, e in zip(rows, evidence, strict=True)]
+    data = json.dumps(parts, separators=(",", ":")).encode()
+    path.write_bytes(gzip.compress(data, 9, mtime=0))

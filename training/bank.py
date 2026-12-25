@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from inspection.anomaly import Bank, marked_cells
-from inspection.pipeline import MARKS
+from inspection.anomaly import TONE_REACH, Bank, marked_cells, nearest, tone_cells
+from inspection.pipeline import MARKS, STAIN
 
 
 def coreset(feats: np.ndarray, size: int, seed: int = 0) -> np.ndarray:
@@ -65,4 +65,39 @@ def build(extract, crops, masks, rows, *, size: int, pool: int = 120_000, seed: 
     spread = (high - low) / 2.56
     bank.centre = mid.astype(np.float32)
     bank.spread = np.maximum(spread, 0.25 * np.median(spread) + 1e-4).astype(np.float32)
+    bank.tone_centre, bank.tone_spread = _usual_tone(crops, masks, good)
     return bank
+
+
+def _usual_tone(crops, masks, good):
+    tones = []
+    for i in good:
+        t = tone_cells(crops[i])
+        t[marked_cells(masks[i][STAIN], t.shape[:2], 2 * TONE_REACH)] = np.nan
+        tones.append(t)
+    low, mid, high = np.nan_to_num(np.nanpercentile(np.stack(tones), [5, 50, 95], axis=0))
+    spread = (high - low) / 3.29
+    return mid.astype(np.float32), np.maximum(spread, 0.7 * np.median(spread, axis=(0, 1)) + 1e-4).astype(np.float32)
+
+
+def extend(bank: Bank, extract, crops, marked, *, size: int, seed: int = 0) -> int:
+    """Adds looks from parts a person released to the banks. Returns how many cells were new enough to add.
+
+    This is how the station learns that something it found odd is fine. It is also how it could be taught
+    to accept a defect, by releasing bad parts: the gate in inspection/gate.py is there to catch that.
+    """
+    added = 0
+    plain, marks = [], []
+    for k in range(0, len(crops), 32):
+        for f, m in zip(extract(crops[k : k + 32]), marked[k : k + 32], strict=True):
+            plain.append(f[~m])
+            marks.append(f[m])
+    for name, cells in (("plain", plain), ("marks", marks)):
+        cells = np.concatenate(cells).astype(np.float32) if cells else np.zeros((0, bank.plain.shape[1]), np.float32)
+        if len(cells):
+            known = getattr(bank, name)
+            far = np.concatenate([nearest(cells[i : i + 4096], known) for i in range(0, len(cells), 4096)])
+            novel = coreset(cells[far > np.quantile(far, 0.95)], size, seed)
+            setattr(bank, name, np.concatenate([known, novel]))
+            added += len(novel)
+    return added

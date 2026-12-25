@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor
-
 import numpy as np
 from PIL import Image
 
 from inspection.locate import locate
 from inspection.regions import CLASSES
 from inspection.spec import PART, ROOT
-from synth.dataset import pixel_hash, read_manifest, workers
+from synth.dataset import pixel_hash, pool, read_manifest
 from synth.render import MASK_CLASSES, render
 
 CACHE = ROOT / "data" / "generated"
@@ -49,8 +47,8 @@ def load_split(split: str):
         z = np.load(path)
         crops, bits = z["crops"], z["masks"]
     else:
-        with ProcessPoolExecutor(workers()) as pool:
-            got = list(pool.map(_load, rows, chunksize=8))
+        with pool() as p:
+            got = list(p.map(_load, rows, chunksize=8))
         wrong = [r["id"] for r, g in zip(rows, got, strict=True) if g is None]
         if wrong:
             raise RuntimeError(f"{len(wrong)} pictures differ from the manifest, first {wrong[0]}. Install the pinned versions.")
