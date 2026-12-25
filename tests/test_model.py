@@ -19,23 +19,23 @@ EXPECT = {
 
 
 @pytest.mark.parametrize("kind", EXPECT)
-def test_known_defects_do_not_pass(station, kind):
-    results = [station.inspect(render(kind, [51, i]).image).decision for i in range(12)]
+def test_known_defects_do_not_pass(inspector, kind):
+    results = [inspector.inspect(render(kind, [51, i]).image).decision for i in range(12)]
     assert all(d.verdict != "pass" for d in results)
     named = sum(any(f.kind == EXPECT[kind] and f.outcome != "allowed" for f in d.findings) for d in results)
     assert named >= 11
 
 
-def test_most_good_parts_pass(station):
-    verdicts = [station.inspect(render("good", [52, i]).image).decision.verdict for i in range(40)]
+def test_most_good_parts_pass(inspector):
+    verdicts = [inspector.inspect(render("good", [52, i]).image).decision.verdict for i in range(40)]
     assert verdicts.count("pass") >= 34 and verdicts.count("fail") <= 1
 
 
-def test_the_answer_does_not_depend_on_what_came_before(station):
+def test_the_answer_does_not_depend_on_what_came_before(inspector):
     a, b = render("scratch", [53, 0]).image, render("good", [53, 1]).image
-    first = station.inspect(a).decision
-    station.inspect(b)
-    assert station.inspect(a).decision == first
+    first = inspector.inspect(a).decision
+    inspector.inspect(b)
+    assert inspector.inspect(a).decision == first
 
 
 def test_a_swapped_model_file_is_refused(tmp_path):
@@ -68,7 +68,7 @@ def test_the_card_says_where_the_model_comes_from():
     card = json.loads((registry.folder_of(registry.active_name()) / "model.json").read_text())
     for key in ("trained_on", "settings", "features", "calibrated_on", "validation"):
         assert card[key], key
-    assert "test" not in card["trained_on"]["split"] and "test" not in card["calibrated_on"]["splits"]
+    assert "test" not in card["trained_on"]["split"] and "test" not in card["calibrated_on"]["split"]
 
 
 def test_no_model_file_says_who_built_it_or_where():

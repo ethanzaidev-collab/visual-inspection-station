@@ -30,7 +30,7 @@ jobs:
         run: python -m eval.regression
 
   training:
-    # The whole path from seeds to a calibrated model, on 54 parts and a few epochs.
+    # The whole path from seeds to a calibrated model, on 54 parts and a few epochs, then once more from reviews.
     # It shows that the pipeline works, not that the resulting model is any good.
     runs-on: ubuntu-latest
     steps:
@@ -46,5 +46,24 @@ jobs:
         run: |
           python -m synth.dataset tiny
           python -m training.run --name ci --settings tiny --out runs/ci
+          python -m tools.review_samples runs/ci/reviewed
+          python -m training.retrain --base runs/ci/ci --name ci2 --settings tiny --reviewed runs/ci/reviewed --out runs/ci
       - name: The result loads and inspects a part
-        run: python -m tools.smoke runs/ci/ci
+        run: python -m tools.smoke runs/ci/ci && python -m tools.smoke runs/ci/ci2
+
+  pages:
+    # The built pages are in the repository, so that running the station needs Python only.
+    # This checks that they are what the source gives.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: git diff --exit-code && test -z "$(git status --porcelain)"

@@ -6,17 +6,18 @@ import numpy as np
 import pytest
 
 from inspection.anomaly import AnomalyScores
-from inspection.decision import FAIL, PASS, REVIEW, AnomalyLimits, ClassRule, Thresholds, cannot_inspect, decide
+from inspection.decision import FAIL, PASS, REVIEW, AnomalyLimits, ClassRule, OperatingPoint, Thresholds, cannot_inspect, decide
 from inspection.locate import HoleMeasurement
 from inspection.regions import Region
 from inspection.spec import PART
 
 T = Thresholds(
     classes={
-        "scratch": ClassRule(0.3, 0.7, 0.1), "stain": ClassRule(0.3, 0.7, 0.1),
-        "edge_chip": ClassRule(0.3, 0.7, 0.1),
+        "scratch": ClassRule(0.3, 0.7, 0.1, 0.1), "stain": ClassRule(0.3, 0.7, 0.1, 0.1),
+        "edge_chip": ClassRule(0.3, 0.7, 0.1, 0.1),
     },
-    anomaly=AnomalyLimits(6.0, 0.6), anomaly_strict=AnomalyLimits(4.0, 0.4), hole_guard_mm=0.06, hole_max_fit_error_mm=0.04, hole_max_offset_mm=0.15,
+    anomaly=AnomalyLimits(6.0, 0.6, 9.0), anomaly_strict=AnomalyLimits(4.0, 0.4, 7.0),
+    hole_below_mm=0.06, hole_above_mm=0.06, hole_max_fit_error_mm=0.04, hole_max_offset_mm=0.15,
     hole_bias_mm=0.0,
 )  # fmt: skip
 BOX = (0, 0, 10, 10)
@@ -32,15 +33,15 @@ def holes(**change):
     return out
 
 
-def scores(plain=1.0, marked=0.0):
+def scores(plain=1.0, marked=0.0, tone=0.0):
     """A map of 10 x 10 cells whose corner is a mark, with the given score on either kind of cell."""
     where = np.zeros((10, 10), bool)
     where[:3, :3] = True
-    return AnomalyScores(np.where(where, marked, plain).astype(np.float64), where)
+    return AnomalyScores(np.where(where, marked, plain).astype(np.float64), where, np.full((10, 10), float(tone)))
 
 
-def verdict(regions=(), h=None, anomaly=1.0, marked=0.0, strict=False):
-    return decide(list(regions), h or holes(), scores(anomaly, marked), T, strict=strict)
+def verdict(regions=(), h=None, anomaly=1.0, marked=0.0, tone=0.0, care=0.0, certainty=1.0):
+    return decide(list(regions), h or holes(), scores(anomaly, marked, tone), T.at(OperatingPoint(care, certainty)))
 
 
 def scratch(score, size):
@@ -95,7 +96,7 @@ def test_a_missing_hole_fails_by_measurement():
 
 
 def test_a_known_overreading_is_taken_off_before_the_limit_is_applied():
-    rule = ClassRule(0.3, 0.7, 0.1, offset=1.0)
+    rule = ClassRule(0.3, 0.7, offset=1.0)
     assert rule.corrected(scratch(0.9, 7.0)) == 6.0
     assert rule.corrected(Region("stain", 0.9, 36.0, "mm2", BOX)) == 25.0
     assert rule.corrected(scratch(0.9, 0.4)) == 0.0
@@ -125,16 +126,59 @@ def test_a_reject_stays_a_reject_whatever_else_is_found():
     assert d.verdict == FAIL and d.findings[0].outcome == "reject"
 
 
-def test_strict_mode_only_ever_tightens():
-    rank = {PASS: 0, REVIEW: 1, FAIL: 1}
-    tightened = 0
-    for score in (0.1, 0.16, 0.29, 0.5, 0.9):
-        for size in (2, 5.5, 6, 9):
-            for anomaly in (1, 4, 5, 7):
-                a, b = (verdict([scratch(score, size)], anomaly=anomaly, strict=s).verdict for s in (False, True))
-                assert rank[b] >= rank[a] and (a != FAIL or b == FAIL)
-                tightened += rank[b] > rank[a]
-    assert tightened
+GRID = [
+    dict(regions=[scratch(score, size)], anomaly=anomaly, h=holes(A={"diameter_mm": 6.6 + off}))
+    for score in (0.1, 0.16, 0.29, 0.5, 0.8, 0.98)
+    for size in (2, 5, 5.5, 6, 6.5, 9)
+    for anomaly in (1, 4, 5, 7)
+    for off in (0.0, 0.25, 0.33, 0.5)
+]
+
+
+def test_the_calibrated_point_changes_nothing():
+    assert T.at(OperatingPoint()) == T
+
+
+def test_more_care_never_passes_more():
+    changed = 0
+    for case in GRID:
+        got = [verdict(**case, care=c).verdict for c in (-2, -1, 0, 1, 2, 3)]
+        passed = [g == PASS for g in got]
+        assert passed == sorted(passed, reverse=True), (case, got)
+        assert len({g == FAIL for g in got}) == 1, "care decides what passes, not what is rejected"
+        changed += len(set(got)) > 1
+    assert changed > 20
+
+
+def test_more_certainty_never_rejects_more():
+    changed = 0
+    for case in GRID:
+        got = [verdict(**case, certainty=c).verdict for c in (-1, 0, 1, 1.5, 2)]
+        rejected = [g == FAIL for g in got]
+        assert rejected == sorted(rejected, reverse=True), (case, got)
+        assert len({g == PASS for g in got}) == 1, "certainty decides what is rejected, not what passes"
+        changed += len(set(got)) > 1
+    assert changed > 20
+
+
+def test_one_step_of_care_is_the_strict_calibration():
+    a, b = T.at(OperatingPoint(1.0)).anomaly, T.anomaly_strict
+    assert (a.plain, a.marked, a.tone) == pytest.approx((b.plain, b.marked, b.tone))
+    assert OperatingPoint(0.5).tightened() == OperatingPoint(1.5) and OperatingPoint(2.8).tightened() == OperatingPoint(3.0)
+
+
+@pytest.mark.parametrize(
+    "care,certainty", [(-2.1, 1), (3.1, 1), (0, -1.1), (0, 2.1), (float("nan"), 1), (0, float("inf")), ("1", 1), (None, 1)]
+)
+def test_operating_points_outside_the_range_are_refused(care, certainty):
+    with pytest.raises(ValueError):
+        OperatingPoint(care, certainty)
+
+
+def test_a_strange_colour_goes_to_a_person():
+    assert verdict(tone=8.9).verdict == PASS
+    d = verdict(tone=9.0)
+    assert d.verdict == REVIEW and d.findings[0].kind == "unknown"
 
 
 def test_what_cannot_be_checked_is_not_passed():
@@ -144,8 +188,8 @@ def test_what_cannot_be_checked_is_not_passed():
 @pytest.mark.parametrize(
     "path,value",
     [
-        (("classes", "scratch", "review"), 0.8), (("classes", "scratch", "reject"), 1.1), (("classes", "stain", "guard"), 1.0),
-        (("anomaly_strict", "plain"), 7.0), (("anomaly_strict", "marked"), 0.0), (("hole_guard_mm",), 0.3), (("classes", "stain", "review"), 0.0),
+        (("classes", "scratch", "review"), 0.8), (("classes", "scratch", "reject"), 1.1), (("classes", "stain", "below"), 1.0), (("classes", "stain", "above"), -0.1),
+        (("anomaly_strict", "plain"), 7.0), (("anomaly_strict", "marked"), 0.0), (("hole_below_mm",), 0.3), (("hole_above_mm",), -0.01), (("anomaly_strict", "tone"), 9.5), (("classes", "stain", "review"), 0.0),
     ],
 )  # fmt: skip
 def test_nonsense_thresholds_are_refused(path, value):
@@ -167,6 +211,16 @@ def test_an_edge_chip_away_from_the_edge_is_something_unknown():
     assert verdict([Region("edge_chip", 0.29, 12.0, "mm", BOX, from_edge=10.0)]).verdict == PASS
 
 
-def test_strict_mode_uses_the_tighter_anomaly_limits():
-    assert verdict(anomaly=5.0).verdict == PASS and verdict(anomaly=5.0, strict=True).verdict == REVIEW
-    assert verdict(marked=0.5).verdict == PASS and verdict(marked=0.5, strict=True).verdict == REVIEW
+def test_extra_care_uses_the_tighter_anomaly_limits():
+    assert verdict(anomaly=5.0).verdict == PASS and verdict(anomaly=5.0, care=1).verdict == REVIEW
+    assert verdict(marked=0.5).verdict == PASS and verdict(marked=0.5, care=1).verdict == REVIEW
+    assert verdict(tone=8.0).verdict == PASS and verdict(tone=8.0, care=1).verdict == REVIEW
+
+
+def test_scratches_are_added_up():
+    a, b = scratch(0.9, 3.0), Region("scratch", 0.9, 3.0, "mm", (20, 30, 40, 50))
+    d = verdict([a, b])
+    assert d.verdict == REVIEW and "2 scratches add up to 6.0 mm" in d.headline and d.findings[0].box == (0, 0, 40, 50)
+    assert verdict([a, scratch(0.9, 2.0)]).verdict == PASS
+    assert verdict([a, scratch(0.2, 3.0)]).verdict == PASS, "what is too faint to count does not add up either"
+    assert verdict([scratch(0.9, 12), a, b]).verdict == FAIL
