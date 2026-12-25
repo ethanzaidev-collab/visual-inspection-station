@@ -28,6 +28,8 @@ jobs:
         run: python -m pytest -q
       - name: The committed model has not got worse
         run: python -m eval.regression
+      - name: The published test results still follow from the code
+        run: python -m eval.replay_sealed
 
   training:
     # The whole path from seeds to a calibrated model, on 54 parts and a few epochs, then once more from reviews.

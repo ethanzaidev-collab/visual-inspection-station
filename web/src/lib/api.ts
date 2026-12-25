@@ -11,7 +11,8 @@ export type Part = {
 export type Share = { count: number; of: number; share: number | null; ci95: [number, number] };
 export type Measured = {
   missed_defects: Share; false_rejects: Share; good_to_review: Share; defective_to_review: Share; unknown_passed: Share;
-  per_defect: Record<string, { passed: Share; rejected: number; to_review: number }>; measured_on?: string;
+  per_defect: Record<string, { passed: Share; rejected: number; to_review: number }>; measured_on?: "test" | "validation";
+  per_unknown: Record<string, { passed: Share; rejected: number; to_review: number }>;
 };
 export type Me = { name: string | null; role: string | null; may: string[]; demo: boolean; demo_people: { role: string; name: string }[] };
 export type Camera = { running: boolean; dim: boolean; moved: boolean; takt: number; kinds: string[] };

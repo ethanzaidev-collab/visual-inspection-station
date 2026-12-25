@@ -19,12 +19,13 @@ from typing import Annotated, Literal
 
 import numpy as np
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import Path as PathParameter
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, FiniteFloat, StringConstraints
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from inspection import accounts, report
@@ -41,6 +42,9 @@ PAGES = Path(__file__).parent / "pages"
 COOKIE = "station_session"
 DEMO_PEOPLE = {"operator": "Ines Halvard", "reviewer": "Mara Quint", "supervisor": "Theo Brandvik"}
 MAX_JSON = 64 * 1024
+LARGEST = 2**63 - 1  # what the database can hold
+# Plain digits only: int() would also take "1.0", " 1" and the digits of other scripts.
+Number = Annotated[str, PathParameter(pattern=r"^[1-9][0-9]{0,17}$"), AfterValidator(int)]
 
 HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; "
@@ -286,14 +290,14 @@ def create_app(
         return {**public(record), "duplicate": not new}
 
     @app.get("/api/inspections/{number}")
-    def one(number: int, who: Annotated[Caller, allowed_to("see parts")]):
+    def one(number: Number, who: Annotated[Caller, allowed_to("see parts")]):
         row = station.store.inspection(number)
         if row is None:
             raise HTTPException(404, "There is no such part.")
         return {**public(row), "reviews": station.store.reviews_of(number)}
 
     @app.get("/api/inspections/{number}/picture")
-    def picture(number: int, who: Annotated[Caller, allowed_to("see parts")], view: Literal["plate", "frame"] = "plate"):
+    def picture(number: Number, who: Annotated[Caller, allowed_to("see parts")], view: Literal["plate", "frame"] = "plate"):
         got = station.picture(number, straight=view == "plate")
         if got is None or (isinstance(got, Path) and not got.is_file()):
             raise HTTPException(404, "There is no such picture.")
@@ -307,16 +311,14 @@ def create_app(
     @app.get("/api/line")
     def line(
         who: Annotated[Caller, allowed_to("see parts")],
-        after: Annotated[int, Query(ge=0)] = 0,
+        after: Annotated[int, Query(ge=0, le=LARGEST)] = 0,
         limit: Annotated[int, Query(ge=1, le=60)] = 24,
     ):
         """What a screen beside the line needs. ``after`` leaves out parts the caller already has."""
         day, shift = report.shift_at(datetime.now(UTC))
-        r = report.build(station.store, day, shift)
-        keep = ("shift", "inspected", "station", "good", "defective", "waiting", "yield", "milliseconds")
         return {
             "parts": [public(p) for p in station.store.recent(after, limit)],
-            "shift": {k: r[k] for k in keep},
+            "shift": report.so_far(station.store, day, shift),
             "drift": station.drift_state(),
             "model": station.inspector.name,
             "waiting": station.store.waiting_count(),
@@ -351,7 +353,7 @@ def create_app(
         return {"parts": [public(p) for p in station.store.waiting()], "count": station.store.waiting_count(), "kinds": KINDS}
 
     @app.post("/api/inspections/{number}/review")
-    def review(number: int, body: Review, who: Annotated[Caller, allowed_to("review")]):
+    def review(number: Number, body: Review, who: Annotated[Caller, allowed_to("review")]):
         try:
             box = tuple(body.box) if body.box else None
             row = station.review(
@@ -431,7 +433,7 @@ def create_app(
         )
 
     @app.get("/api/log")
-    def log(who: Annotated[Caller, allowed_to("read the log")], before: Annotated[int | None, Query(ge=1)] = None):
+    def log(who: Annotated[Caller, allowed_to("read the log")], before: Annotated[int | None, Query(ge=1, le=LARGEST)] = None):
         intact, n = station.store.log_is_intact()
         return {"entries": station.store.log(before), "intact": intact, "count": n}
 

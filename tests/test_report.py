@@ -45,11 +45,14 @@ def test_the_numbers_add_up(store):
     assert r["defects"] == {"scratch": 1, "stain": 1}
     assert (r["reviewed"], r["released_by_a_person"], r["overruled"], r["tightened"]) == (3, 1, 1, 3)
     assert r["reviewed_by"] == {"ann": 3} and r["milliseconds"]["median"] == 6.0
+    quick = report.so_far(store, DAY, "early")
+    assert {k: r[k] for k in quick} == quick
     assert len(list(csv.reader(io.StringIO(report.as_csv(store, DAY, "early"))))) == 12
 
 
 def test_an_empty_shift(store):
     r = report.build(store, DAY, "night")
+    assert report.so_far(store, DAY, "night")["yield"] is None
     assert r["inspected"] == 0 and r["yield"] is None and r["milliseconds"] is None
 
 

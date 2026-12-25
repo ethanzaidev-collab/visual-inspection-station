@@ -324,6 +324,12 @@ def test_keys_must_be_long_enough(monkeypatch):
 def test_the_demo_refuses_to_be_reachable_from_outside(monkeypatch):
     from inspection import api
 
+    # If the check under test is ever broken, nothing may really be opened to the network.
+    def served(*_, **__):
+        raise AssertionError("a server would have been started")
+
+    monkeypatch.setattr("uvicorn.run", served)
+    monkeypatch.setattr(api, "Station", served)
     monkeypatch.setenv("INSPECT_HOST", "0.0.0.0")
     monkeypatch.setattr("sys.argv", ["api", "--demo"])
     with pytest.raises(SystemExit, match="only listens on this computer"):
@@ -346,3 +352,11 @@ def test_the_simulated_camera_feeds_the_line(station):
         first = line["parts"][-1]
         assert first["received_by"] == "camera" and first["findings"][0]["kind"] == "missing_hole"
         assert "truth" not in json.dumps(line)
+
+
+def test_a_name_nobody_has_never_fits_a_password(monkeypatch):
+    from inspection import accounts
+
+    monkeypatch.setattr(accounts, "_NOBODY", accounts.hash_password("anything"))
+    assert not accounts.password_fits("anything", None)
+    assert accounts.password_fits("anything", accounts.hash_password("anything"))

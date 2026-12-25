@@ -74,7 +74,11 @@ def test_an_edited_log_is_noticed(store):
     for i in range(6):
         store.note("ann", "did something", n=i)
     assert store.log_is_intact() == (True, 6)
-    for damage, at in (("UPDATE log SET who = 'eve' WHERE id = 4", 4), ("DELETE FROM log WHERE id = 3", 3)):
+    for damage, at in (
+        ("UPDATE log SET who = 'eve' WHERE id = 4", 4),
+        ("DELETE FROM log WHERE id = 3", 3),
+        ("UPDATE log SET previous = 'x' WHERE id = 5", 5),
+    ):
         store._db.execute("DROP TRIGGER IF EXISTS log_no_update")
         store._db.execute("DROP TRIGGER IF EXISTS log_no_delete")
         store._db.execute("BEGIN")
@@ -95,3 +99,17 @@ def test_only_one_training_at_a_time(store):
     store.start_job("sue", "v2", "v1", 10)
     with pytest.raises(Conflict):
         store.start_job("sue", "v3", "v1", 10)
+
+
+def test_a_session_ends_with_its_account_even_if_the_session_was_left_behind(store):
+    store.add_user("ann", "reviewer", "x", by="t")
+    store.open_session("token", store.user("ann"), "2999-01-01")
+    assert store.session_user("token")["name"] == "ann"
+    store._db.execute("UPDATE users SET active = 0")
+    assert store.session_user("token") is None
+
+
+def test_a_session_runs_out(store):
+    store.add_user("ann", "reviewer", "x", by="t")
+    store.open_session("token", store.user("ann"), "2020-01-01")
+    assert store.session_user("token") is None

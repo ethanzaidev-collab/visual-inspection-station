@@ -1,0 +1,24 @@
+{
+ "allowed": false,
+ "reasons": [
+  "It passes more unknown defects: 2 instead of 0 of 120."
+ ],
+ "old_and_new": {
+  "missed_defects": [
+   0,
+   0
+  ],
+  "unknown_passed": [
+   0,
+   2
+  ],
+  "false_rejects": [
+   0,
+   0
+  ],
+  "good_to_review": [
+   23,
+   17
+  ]
+ }
+}

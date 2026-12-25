@@ -89,6 +89,25 @@ def build(store: Store, day: date, shift: str) -> dict:
     }  # fmt: skip
 
 
+def so_far(store: Store, day: date, shift: str) -> dict:
+    """The few numbers a screen beside the line shows, counted by the database.
+
+    Screens ask twice a second. Building the full report each time took a quarter of a second late in a shift.
+    """
+    start, end = (_utc(t) for t in limits(day, shift))
+    rows, times = store.counts(start, end), store.last_times(start, end)
+    station = {v: sum(r["n"] for r in rows if r["verdict"] == v) for v in ("pass", "fail", "review")}
+    ends = {"good": 0, "defective": 0, "waiting": 0}
+    for r in rows:
+        ends[outcome({**r, "review_id": None if r["good"] is None else 0})] += r["n"]
+    done = ends["good"] + ends["defective"]
+    return {
+        "shift": shift, "inspected": sum(station.values()), "station": station, **ends,
+        "yield": round(ends["good"] / done, 5) if done else None,
+        "milliseconds": {"median": round(float(np.median(times)), 1), "p95": round(float(np.percentile(times, 95)), 1)} if times else None,
+    }  # fmt: skip
+
+
 def _cell(value) -> str:
     """A spreadsheet runs a cell that starts like a formula. A quote in front stops that."""
     text = "" if value is None else str(value)

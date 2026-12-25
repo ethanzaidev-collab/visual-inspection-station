@@ -10,23 +10,48 @@ from inspection.decision import OperatingPoint, Thresholds
 from inspection.evidence import judge_again
 from inspection.metrics import share, summarise
 from inspection.spec import ROOT
-from synth.render import PROXY_DEFECTS
+from synth.render import PROXY_DEFECTS, UNSEEN_DEFECTS
 
+UNKNOWN = PROXY_DEFECTS + UNSEEN_DEFECTS
+CALIBRATED = OperatingPoint()
 MORE_REVIEW = json.loads((ROOT / "config" / "gate.json").read_text())["extra_good_parts_to_review_allowed"]
 
 
 def measure(folder: Path, split: str, point: OperatingPoint) -> tuple[dict, dict[str, tuple[str, str]]]:
     """The metrics of a model on a stored split, and {part id: (kind, verdict)}."""
     t = Thresholds.from_dict(json.loads((folder / "thresholds.json").read_text()))
-    parts = {p["id"]: (p["kind"], judge_again(p["evidence"], t, point).verdict) for p in registry.seen(folder, split)}
-    known = [v for v in parts.values() if v[0] not in PROXY_DEFECTS]
-    unknown = [v for v in parts.values() if v[0] in PROXY_DEFECTS]
+    return judge_all(registry.seen(folder, split), t, point)
+
+
+def judge_all(stored: list[dict], t: Thresholds, point: OperatingPoint) -> tuple[dict, dict[str, tuple[str, str]]]:
+    parts = {p["id"]: (p["kind"], judge_again(p["evidence"], t, point).verdict) for p in stored}
+    return tally(list(parts.values())), parts
+
+
+def tally(judged: list[tuple[str, str]]) -> dict:
+    """Metrics from (kind, verdict) pairs, with the defects no model was trained on kept apart."""
+    known = [v for v in judged if v[0] not in UNKNOWN]
+    unknown = [v for v in judged if v[0] in UNKNOWN]
     out = summarise([k for k, _ in known], [v for _, v in known])
     out["unknown_passed"] = share(sum(v == "pass" for _, v in unknown), len(unknown))
-    return out, parts
+    out["per_unknown"] = summarise([k for k, _ in unknown], [v for _, v in unknown])["per_defect"]
+    return out
 
 
 def compare(old: Path, new: Path, point: OperatingPoint) -> dict:
+    """The new model must be no worse at the limits in use, and none the worse at the calibrated ones either.
+
+    Loose limits make models look alike. Without the second look, loosening them would open the gate.
+    """
+    result = _compare_at(old, new, point)
+    if point != CALIBRATED:
+        also = _compare_at(old, new, CALIBRATED)
+        result["reasons"] += [f"At the calibrated limits: {r[0].lower()}{r[1:]}" for r in also["reasons"]]
+        result["allowed"] = not result["reasons"]
+    return result
+
+
+def _compare_at(old: Path, new: Path, point: OperatingPoint) -> dict:
     a, was = measure(old, "gate", point)
     b, now = measure(new, "gate", point)
     if was.keys() != now.keys():

@@ -122,6 +122,21 @@ def test_a_worse_model_is_refused_even_by_one_part(station, variant, kind, word)
     assert station.inspector.name == "v1" and station.store.log()[0]["action"] == "model refused"
 
 
+def test_loosening_the_limits_does_not_open_the_gate(station, variant):
+    loose = OperatingPoint(-2.0, 1.0)
+    strict = {i: v for i, (_, v) in gate.measure(registry.folder_of("v1"), "gate", OperatingPoint())[1].items()}
+
+    def change(parts):  # an unknown defect that v1 sends to a person now looks almost normal
+        p = next(p for p in parts if p["kind"] == "pitting" and strict[p["id"]] == "review")
+        p["evidence"] = {**p["evidence"], "regions": [], "anomaly": [1.0, 0.0, 1.0]}
+
+    variant("v2", change)
+    assert not station.compare("v2")["allowed"]
+    station.set_operating_point("Sven", loose.care, loose.certainty)
+    c = station.compare("v2")
+    assert not c["allowed"] and any("calibrated limits" in r for r in c["reasons"])
+
+
 def test_sending_everything_to_review_is_not_an_improvement(station, variant):
     def change(parts):
         for p in parts:

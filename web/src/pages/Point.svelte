@@ -59,7 +59,7 @@
   <h1>Pass and reject</h1>
   <p class="intro">
     What the station may decide alone, and what goes to a person. Move a limit to see what it would have done on
-    {shown ? count(shown.false_rejects.of + shown.missed_defects.of) : ""} parts whose condition is known.
+    {shown ? count(shown.false_rejects.of + shown.missed_defects.of + shown.unknown_passed.of) : ""} parts whose condition is known.
   </p>
   {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
   {#if set && shown}
@@ -112,10 +112,20 @@
             {#each Object.entries(shown.per_defect) as [k, d]}
               <tr><td>{kindName(k)}</td><td class="n">{d.rejected}</td><td class="n">{d.to_review}</td><td class={['n', { problem: d.passed.count > 0 }]}>{d.passed.count} of {d.passed.of}</td></tr>
             {/each}
-            <tr><td>Defects it was never shown</td><td class="n"></td><td class="n"></td><td class={['n', { problem: shown.unknown_passed.count > 0 }]}>{shown.unknown_passed.count} of {shown.unknown_passed.of}</td></tr>
+            <tr><th colspan="4" scope="rowgroup" class="group">Defects it was never shown</th></tr>
+            {#each Object.entries(shown.per_unknown) as [k, d]}
+              <tr><td>{kindName(k)}</td><td class="n">{d.rejected}</td><td class="n">{d.to_review}</td><td class={["n", { problem: d.passed.count > 0 }]}>{d.passed.count} of {d.passed.of}</td></tr>
+            {/each}
           </tbody>
         </table>
-        <p class="steel small">Measured with model {set.model} on {shown.measured_on}. The calibrated limits were chosen on these same parts, so expect slightly worse on new ones.</p>
+        <p class="steel small">
+          {#if shown.measured_on === "test"}
+            Model {set.model} on test parts it had never seen. The calibrated limits were not chosen on them. Limits you pick by looking at these
+            numbers are, so expect slightly worse from those.
+          {:else}
+            Model {set.model} on the validation parts its limits were calibrated on, so expect slightly worse on new parts. It has had no run on the test parts.
+          {/if}
+        </p>
       </section>
       <section class="sheet">
         <h2>Who changed the limits</h2>
@@ -156,5 +166,6 @@
   .two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; }
   .two .small { margin-top: 12px; max-width: 70ch; }
   .two table { margin-top: 8px; }
+  .group { padding-top: 16px; color: var(--ink); font-weight: 600; }
   @media (max-width: 1000px) { .two, .numbers { grid-template-columns: 1fr; } .numbers > * { text-align: left !important; } }
 </style>

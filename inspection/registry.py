@@ -21,6 +21,7 @@ from pathlib import Path
 from inspection.spec import ROOT
 
 MODELS = ROOT / "models"
+RESULTS = ROOT / "eval" / "results"
 SPLITS = ("val", "proxy", "gate")
 FILES = (
     "segmenter.onnx", "segmenter.safetensors", "features.onnx", "bank.npz", "thresholds.json", "reference.json",
@@ -80,3 +81,16 @@ def seen(folder: Path, split: str) -> list[dict]:
     if split not in SPLITS:
         raise ModelError("not a stored split")
     return json.loads(gzip.decompress((folder / f"seen-{split}.json.gz").read_bytes()))
+
+
+def model_hash(folder: Path) -> str:
+    """One hash for all files of a model."""
+    return hashlib.sha256("".join(file_hash(folder / f) for f in FILES).encode()).hexdigest()
+
+
+def tested(folder: Path) -> list[dict] | None:
+    """What this very model measured in its one run on the sealed test split, if it had one."""
+    summary = RESULTS / f"test-{folder.name}.json"
+    if not summary.is_file() or json.loads(summary.read_text())["model_sha256"] != model_hash(folder):
+        return None
+    return json.loads(gzip.decompress((RESULTS / f"test-{folder.name}.json.gz").read_bytes()))

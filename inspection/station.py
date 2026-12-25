@@ -48,6 +48,7 @@ class Station:
         self._lock = threading.RLock()  # parts are judged one after the other: drift depends on their order
         self._job: subprocess.Popen | None = None
         self._passes_in_drift = 0
+        self._known: dict = {}  # the parts behind the numbers on the limits page
         used = self.store.activations()
         name = used[0]["model"] if used else registry.active_name()
         self.inspector = inspector or Inspector(self.folder(name))
@@ -110,7 +111,7 @@ class Station:
                 tightened=int(tight), verdict=r.decision.verdict, headline=r.decision.headline,
                 findings=[asdict(f) for f in r.decision.findings], evidence=packed, stats=stats, milliseconds=r.milliseconds,
             )  # fmt: skip
-            if stats and new:
+            if stats:
                 change = self.monitor.add(stats)
                 if change == "alarm":
                     self._passes_in_drift = 0
@@ -163,12 +164,18 @@ class Station:
     # --- the operating point
 
     def measured(self, point: OperatingPoint) -> dict:
-        """What the model in use does on its stored validation parts, judged at this operating point."""
+        """What the model in use did on parts of known condition, judged at this operating point.
+
+        The model that comes with the repository had one run on the sealed test split. A model trained here
+        never had one, and is shown on the validation parts its limits were calibrated on.
+        """
         folder = self.folder(self.inspector.name)
-        out, _ = gate.measure(folder, "val", point)
-        out["unknown_passed"] = gate.measure(folder, "proxy", point)[0]["unknown_passed"]
-        out["measured_on"] = "validation parts"
-        return out
+        if folder not in self._known:
+            parts = registry.tested(folder)
+            source = "test" if parts else "validation"
+            self._known = {folder: (source, parts or registry.seen(folder, "val") + registry.seen(folder, "proxy"))}
+        source, parts = self._known[folder]
+        return {**gate.judge_all(parts, self.inspector.thresholds, point)[0], "measured_on": source}
 
     def set_operating_point(self, who: str, care: float, certainty: float) -> dict:
         point = OperatingPoint(round(care, 2), round(certainty, 2))

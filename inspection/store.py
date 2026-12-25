@@ -218,6 +218,21 @@ class Store:
     def between(self, start: str, end: str) -> list[dict]:
         return self._all(self._WITH_REVIEW + " WHERE i.received_at >= ? AND i.received_at < ? ORDER BY i.id", start, end)
 
+    def counts(self, start: str, end: str) -> list[dict]:
+        """How many parts had which verdict and which review (good is null without one)."""
+        return self._all(
+            f"SELECT i.verdict, r.good, count(*) AS n FROM inspections i LEFT JOIN {LATEST} r ON r.inspection_id = i.id"
+            " WHERE i.received_at >= ? AND i.received_at < ? GROUP BY i.verdict, r.good",
+            start, end,
+        )  # fmt: skip
+
+    def last_times(self, start: str, end: str, limit: int = 200) -> list[float]:
+        rows = self._all(
+            "SELECT milliseconds FROM inspections WHERE received_at >= ? AND received_at < ? ORDER BY received_at DESC LIMIT ?",
+            start, end, limit,
+        )  # fmt: skip
+        return [r["milliseconds"]["total"] for r in rows]
+
     def waiting(self, limit: int = 200) -> list[dict]:
         return self._all(self._WITH_REVIEW + " WHERE i.verdict = 'review' AND r.id IS NULL ORDER BY i.id LIMIT ?", limit)
 
