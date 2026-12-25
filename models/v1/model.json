@@ -1,0 +1,299 @@
+{
+  "name": "v1",
+  "part": "MP-96 mounting plate",
+  "trained_on": {
+    "split": "train",
+    "manifest_sha256": "47ed0c79ad9f77b65cee53cdb8996c6602233d794a6a7722dc7a1c028359fcc7",
+    "parts": 3500
+  },
+  "calibrated_on": {
+    "splits": [
+      "val"
+    ],
+    "manifest_sha256": [
+      "18234ee6367d5cc0d126cbccf35c30b3c058508aeb17ca7022a2dd0534514d7e"
+    ],
+    "budget": {
+      "per_class": 0.003,
+      "anomaly_per_scale": 0.004,
+      "anomaly_strict_per_scale": 0.03
+    }
+  },
+  "settings": {
+    "train_split": "train",
+    "calibration_splits": [
+      "val"
+    ],
+    "seed": 0,
+    "segmenter": {
+      "epochs": 14,
+      "batch": 32,
+      "lr": 0.003,
+      "width": 16
+    },
+    "features": {
+      "network": "resnet18",
+      "reuse_active": false,
+      "bank_size": 3000
+    },
+    "proxy_split": "val_proxy"
+  },
+  "features": {
+    "network": "resnet18",
+    "weights": "https://huggingface.co/timm/resnet18.a1_in1k/resolve/main/model.safetensors",
+    "sha256": "80c49dee3da4822c009c5a7fe591e9223c5a2cfcf95a4067ca4dfb5a7b89c612",
+    "license": "Apache-2.0"
+  },
+  "validation": {
+    "missed_defects": {
+      "count": 1,
+      "of": 750,
+      "share": 0.00133,
+      "ci95": [
+        0.00024,
+        0.00751
+      ]
+    },
+    "false_rejects": {
+      "count": 0,
+      "of": 1000,
+      "share": 0.0,
+      "ci95": [
+        0.0,
+        0.00383
+      ]
+    },
+    "good_to_review": {
+      "count": 43,
+      "of": 1000,
+      "share": 0.043,
+      "ci95": [
+        0.03208,
+        0.05742
+      ]
+    },
+    "defective_to_review": {
+      "count": 16,
+      "of": 750,
+      "share": 0.02133,
+      "ci95": [
+        0.01317,
+        0.03437
+      ]
+    },
+    "per_defect": {
+      "scratch": {
+        "passed": {
+          "count": 1,
+          "of": 150,
+          "share": 0.00667,
+          "ci95": [
+            0.00118,
+            0.03679
+          ]
+        },
+        "rejected": 144,
+        "to_review": 5
+      },
+      "edge_chip": {
+        "passed": {
+          "count": 0,
+          "of": 150,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.02497
+          ]
+        },
+        "rejected": 139,
+        "to_review": 11
+      },
+      "missing_hole": {
+        "passed": {
+          "count": 0,
+          "of": 150,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.02497
+          ]
+        },
+        "rejected": 150,
+        "to_review": 0
+      },
+      "stain": {
+        "passed": {
+          "count": 0,
+          "of": 150,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.02497
+          ]
+        },
+        "rejected": 150,
+        "to_review": 0
+      },
+      "hole_size": {
+        "passed": {
+          "count": 0,
+          "of": 150,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.02497
+          ]
+        },
+        "rejected": 150,
+        "to_review": 0
+      }
+    }
+  },
+  "unknown_stand_ins": {
+    "paint": {
+      "passed": {
+        "count": 5,
+        "of": 100,
+        "share": 0.05,
+        "ci95": [
+          0.02154,
+          0.11175
+        ]
+      },
+      "rejected": 25,
+      "to_review": 70
+    },
+    "pitting": {
+      "passed": {
+        "count": 1,
+        "of": 100,
+        "share": 0.01,
+        "ci95": [
+          0.00177,
+          0.05449
+        ]
+      },
+      "rejected": 9,
+      "to_review": 90
+    },
+    "scuff": {
+      "passed": {
+        "count": 0,
+        "of": 100,
+        "share": 0.0,
+        "ci95": [
+          0.0,
+          0.03699
+        ]
+      },
+      "rejected": 81,
+      "to_review": 19
+    }
+  },
+  "training_log": [
+    {
+      "epoch": 1,
+      "loss": 5.06637,
+      "seconds": 50.4
+    },
+    {
+      "epoch": 2,
+      "loss": 1.7546,
+      "seconds": 47.4
+    },
+    {
+      "epoch": 3,
+      "loss": 1.17067,
+      "seconds": 47.2
+    },
+    {
+      "epoch": 4,
+      "loss": 0.6565,
+      "seconds": 47.0
+    },
+    {
+      "epoch": 5,
+      "loss": 0.51729,
+      "seconds": 47.0
+    },
+    {
+      "epoch": 6,
+      "loss": 0.46161,
+      "seconds": 47.1
+    },
+    {
+      "epoch": 7,
+      "loss": 0.32097,
+      "seconds": 46.9
+    },
+    {
+      "epoch": 8,
+      "loss": 0.29903,
+      "seconds": 47.1
+    },
+    {
+      "epoch": 9,
+      "loss": 0.26155,
+      "seconds": 47.2
+    },
+    {
+      "epoch": 10,
+      "loss": 0.23649,
+      "seconds": 47.5
+    },
+    {
+      "epoch": 11,
+      "loss": 0.22223,
+      "seconds": 47.1
+    },
+    {
+      "epoch": 12,
+      "loss": 0.22055,
+      "seconds": 47.3
+    },
+    {
+      "epoch": 13,
+      "loss": 0.20999,
+      "seconds": 48.2
+    },
+    {
+      "epoch": 14,
+      "loss": 0.20542,
+      "seconds": 48.3
+    },
+    {
+      "step": "segmenter",
+      "seconds": 667
+    },
+    {
+      "step": "bank",
+      "seconds": 43
+    },
+    {
+      "step": "calibration",
+      "seconds": 100
+    }
+  ],
+  "built_with": {
+    "torch": "2.16.0+cpu",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "onnxruntime": "1.32.0",
+    "pillow": "13.0.0",
+    "python": "3.14.4"
+  },
+  "files": {
+    "segmenter.onnx": {
+      "sha256": "681fa7d3b895e7be48c4db69ae040a665355da47ffbd97ad5c0cd87105e6b753",
+      "bytes": 1552481
+    },
+    "features.onnx": {
+      "sha256": "fa0c91801e7e70e2ffe7c2dcd070f053979eb7e91d6888226fc08cc667eb39c8",
+      "bytes": 11134119
+    },
+    "bank.npz": {
+      "sha256": "2d556ab4dca9bdec568fa7506e499b9db1680fef4de50d297b8b42469dd9d6c1",
+      "bytes": 3848987
+    }
+  }
+}
