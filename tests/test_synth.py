@@ -38,12 +38,20 @@ def test_unseen_defects_appear_only_in_the_test_split():
     assert not set(PROXY_DEFECTS) & set(UNSEEN_DEFECTS)
 
 
-def test_training_code_cannot_open_the_test_split():
+def test_training_code_cannot_open_the_test_split(monkeypatch):
+    """Reading the manifest is made to fail too, so that a broken lock is noticed without opening anything."""
     pytest.importorskip("torch")
-    from training.cache import load_split
+    from training import cache, calibrate
 
+    def opened(split):
+        raise AssertionError(f"the {split} split was opened")
+
+    monkeypatch.setattr(cache, "read_manifest", opened)
+    monkeypatch.setattr(calibrate, "read_manifest", opened)
     with pytest.raises(PermissionError):
-        load_split("test")
+        cache.load_split("test")
+    with pytest.raises(PermissionError):
+        calibrate.collect(None, "test", None)
 
 
 def test_labels_follow_the_acceptance_limits():
