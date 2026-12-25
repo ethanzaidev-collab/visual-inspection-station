@@ -1,0 +1,21 @@
+{
+  "part": "MP-96 mounting plate",
+  "maker": "Tarnbrook Stampings (fictional)",
+  "px_per_mm": 4.0,
+  "frame_px": [512, 512],
+  "crop_px": [448, 336],
+  "plate_mm": {"width": 96.0, "height": 64.0, "corner_radius": 5.0},
+  "holes_mm": {
+    "A": {"x": -40.0, "y": -24.0, "diameter": 6.6},
+    "B": {"x": 40.0, "y": -24.0, "diameter": 6.6},
+    "C": {"x": -40.0, "y": 24.0, "diameter": 6.6},
+    "D": {"x": 40.0, "y": 24.0, "diameter": 6.6},
+    "bore": {"x": 0.0, "y": 0.0, "diameter": 18.0}
+  },
+  "acceptance": {
+    "scratch_length_mm": 6.0,
+    "stain_area_mm2": 20.0,
+    "edge_chip_depth_mm": 1.0,
+    "hole_diameter_tolerance_mm": 0.3
+  }
+}

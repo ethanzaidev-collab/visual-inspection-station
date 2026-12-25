@@ -1,0 +1,23 @@
+# Local working files: never publish these
+AGENTS.md
+CLAUDE.md
+DEV_GUIDE.md
+STATUS.md
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+
+# Generated or downloaded, never committed
+data/external/
+data/generated/
+runs/
+var/
+.pytest_cache/
+.ruff_cache/
+dist/
+*.tar
+*.pt
