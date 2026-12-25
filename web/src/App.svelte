@@ -82,7 +82,7 @@
   a[aria-current] { font-weight: 600; border-left-color: var(--act); background: #24474f14; }
   .me button { margin: 6px 0 0 -6px; }
   @media (max-width: 760px) {
-    .frame { grid-template-columns: 1fr; }
+    .frame { grid-template-columns: minmax(0, 1fr); }
     nav { position: static; height: auto; padding: 14px 0 0; border-right: 0; border-bottom: 1.5px solid var(--rule); }
     ul { display: flex; overflow-x: auto; margin: 12px 0 0; }
     a { white-space: nowrap; border-left: 0; border-bottom: 4px solid transparent; padding: 8px 14px; }

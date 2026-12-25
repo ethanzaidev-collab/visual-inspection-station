@@ -123,5 +123,5 @@
   ol img { display: block; width: 100%; height: auto; }
   ol span { position: absolute; left: 0; bottom: 0; background: var(--belt); color: #fff; padding: 1px 7px; font-size: 15px; }
   .empty { text-align: center; padding: 90px 20px; display: grid; gap: 6px; }
-  @media (max-width: 1000px) { .bench { grid-template-columns: 1fr; } }
+  @media (max-width: 1000px) { .bench { grid-template-columns: minmax(0, 1fr); } }
 </style>

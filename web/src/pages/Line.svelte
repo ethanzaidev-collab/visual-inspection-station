@@ -159,5 +159,5 @@
   dl { display: flex; flex-wrap: wrap; gap: 8px 38px; flex: 1; }
   dt { color: var(--steel); font-size: 15px; }
   dd { font-size: 24px; font-weight: 600; line-height: 1.15; }
-  @media (max-width: 1000px) { .now { grid-template-columns: 1fr; } }
+  @media (max-width: 1000px) { .now { grid-template-columns: minmax(0, 1fr); } }
 </style>

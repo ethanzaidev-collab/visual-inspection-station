@@ -48,6 +48,6 @@ th:last-child, td:last-child { padding-right: 0; }
 .review { color: var(--hold); }
 .problem { color: var(--fail); font-weight: 500; }
 .sheet { background: var(--sheet); padding: 22px 26px 26px; }
-.page { padding: 26px 30px 48px; display: grid; gap: 22px; align-content: start; max-width: 1560px; }
+.page { padding: 26px 30px 48px; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); align-content: start; max-width: 1560px; }
 @media (max-width: 760px) { .page { padding: 18px 14px 40px; } .sheet { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
