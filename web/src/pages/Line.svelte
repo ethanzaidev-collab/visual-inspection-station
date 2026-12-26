@@ -61,7 +61,7 @@
         </button>
         <label><input type="checkbox" checked={line.camera.dim} onchange={(e) => camera({ dim: e.currentTarget.checked })} /> Dim the light</label>
         <label><input type="checkbox" checked={line.camera.moved} onchange={(e) => camera({ moved: e.currentTarget.checked })} /> Knock the camera</label>
-        <select bind:value={wish} onchange={next} aria-label="Put a chosen part on the belt">
+        <select bind:value={wish} onchange={next} disabled={!line.camera.running} aria-label="Put a chosen part on the belt">
           <option value="" disabled>Put a part on the belt</option>
           {#each line.camera.kinds as k}<option value={k}>{kindName(k)}</option>{/each}
         </select>
@@ -72,13 +72,19 @@
 
   {#if line?.drift.active}
     <section class="alarm" role="status">
-      <h2>The pictures have changed</h2>
-      <p>
-        {#if line.drift.causes.length}Not as it was when the model was calibrated: {line.drift.causes.join(", ")}.{:else}The pictures look normal
-          again.{/if}
-        {#if line.drift.calm_parts > 0}Normal for {line.drift.calm_parts} of the 20 parts it takes to end this.{/if}
-        Check the light and the camera mount. Until this is over the station is stricter, and a person looks at 1 in 4 parts that would pass.
-      </p>
+      {#if line.drift.causes.length}
+        <h2>The pictures have changed</h2>
+        <p>
+          Not as it was when the model was calibrated: {line.drift.causes.join(", ")}. Check the light and the camera mount. Until this is over
+          the station is stricter, and a person looks at 1 in 4 parts that would pass.
+        </p>
+      {:else}
+        <h2>The pictures look normal again</h2>
+        <p>
+          Normal for {line.drift.calm_parts} of the 20 parts it takes to end this. Until then the station stays stricter, and a person looks at
+          1 in 4 parts that would pass.
+        </p>
+      {/if}
     </section>
   {/if}
 
@@ -143,7 +149,10 @@
   .camera label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
   .camera input { width: 19px; height: 19px; accent-color: var(--act); }
   .alarm { background: var(--hold); color: #fff; padding: 14px 22px 16px; }
-  .now { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); background: var(--sheet); }
+  /* The picture gives way so that the belt and the shift's numbers stay on the screen without scrolling. */
+  .page { --rest: 352px; }
+  .page:has(.alarm) { --rest: 478px; }
+  .now { display: grid; grid-template-columns: min(63.6%, max(420px, (100svh - var(--rest)) * 4 / 3)) minmax(0, 1fr); background: var(--sheet); }
   .say { padding: 26px 28px; display: grid; gap: 16px; align-content: start; }
   .head { display: flex; gap: 20px; align-items: center; }
   .why { font-size: 25px; line-height: 1.25; font-weight: 500; min-height: 63px; }

@@ -52,13 +52,13 @@
     <section class="done sheet" role="status">
       <Stamp part={done} size="small" />
       <p>Part {count(done.id)}: {done.review.good ? "released as good" : `scrapped, ${kindName(done.review.kind).toLowerCase()}`}. Recorded for {done.review.by}.</p>
-      <button class="quiet" onclick={() => ((chosen = null), (done = null))}>Fine</button>
+      <button class="quiet" onclick={() => ((chosen = null), (done = null))}>Close</button>
     </section>
   {/if}
 
   {#if part && queue}
     <section class="bench">
-      <Picture {part} {marks} />
+      <div class="shown"><Picture {part} {marks} /></div>
       <div class="say">
         <div>
           <h2>Part {count(part.id)}</h2>
@@ -102,8 +102,9 @@
   header { display: flex; gap: 6px 20px; align-items: baseline; flex-wrap: wrap; }
   .done { display: flex; gap: 14px; align-items: center; padding-block: 10px; }
   .done p { flex: 1; }
-  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(330px, 1fr); background: var(--sheet); align-items: start; }
-  .say { padding: 24px 28px; display: grid; gap: 14px; }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(330px, 1fr); background: var(--sheet); }
+  .shown { background: var(--belt); display: grid; align-items: center; }
+  .say { padding: 24px 28px; display: grid; gap: 14px; align-content: start; }
   .why { font-size: 23px; line-height: 1.25; font-weight: 500; }
   .marks { display: flex; gap: 7px; align-items: center; justify-self: start; }
   .marks input { width: 18px; height: 18px; accent-color: var(--act); }

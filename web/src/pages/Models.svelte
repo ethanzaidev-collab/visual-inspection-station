@@ -72,7 +72,7 @@
         {#if running}
           <p>
             Training {running.model} from {running.base} with {count(running.reviewed)} reviewed parts, started {clock(running.started_at)}.
-            {steps.length ? `${steps[steps.length - 1]}.` : "Starting."}{epochs ? ` ${epochs} rounds of training done.` : ""}
+            {steps.length ? `${steps[steps.length - 1]}.` : "Starting."}{epochs ? ` ${epochs} ${epochs === 1 ? "round" : "rounds"} of training done.` : ""}
           </p>
         {:else}
           <p>
