@@ -1,0 +1,187 @@
+{
+  "model": "v1",
+  "model_sha256": "9e82d0236d038680266db68d95ba4a5e4fdb798c8363d0eeeeb35ffae91b8bf1",
+  "commit": "8d92e079699d9864bc2d3fe41e315a7bf5c23723",
+  "run_at": "2026-12-26T00:04:45+00:00",
+  "test_manifest_sha256": "8519234e354664bc762272b69ffa8bd806de7935bcb9d3abdf3e10da21402bda",
+  "limits": {
+    "care": 0.0,
+    "certainty": 1.0
+  },
+  "with": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "onnxruntime": "1.32.0",
+    "pillow": "13.0.0",
+    "python": "3.14.4",
+    "cpus": 32
+  },
+  "results": {
+    "missed_defects": {
+      "count": 0,
+      "of": 2000,
+      "share": 0.0,
+      "ci95": [
+        0.0,
+        0.00192
+      ]
+    },
+    "false_rejects": {
+      "count": 0,
+      "of": 3000,
+      "share": 0.0,
+      "ci95": [
+        0.0,
+        0.00128
+      ]
+    },
+    "good_to_review": {
+      "count": 124,
+      "of": 3000,
+      "share": 0.04133,
+      "ci95": [
+        0.03478,
+        0.04906
+      ]
+    },
+    "defective_to_review": {
+      "count": 58,
+      "of": 2000,
+      "share": 0.029,
+      "ci95": [
+        0.0225,
+        0.03731
+      ]
+    },
+    "per_defect": {
+      "scratch": {
+        "passed": {
+          "count": 0,
+          "of": 400,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.00951
+          ]
+        },
+        "rejected": 387,
+        "to_review": 13
+      },
+      "edge_chip": {
+        "passed": {
+          "count": 0,
+          "of": 400,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.00951
+          ]
+        },
+        "rejected": 357,
+        "to_review": 43
+      },
+      "missing_hole": {
+        "passed": {
+          "count": 0,
+          "of": 400,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.00951
+          ]
+        },
+        "rejected": 400,
+        "to_review": 0
+      },
+      "stain": {
+        "passed": {
+          "count": 0,
+          "of": 400,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.00951
+          ]
+        },
+        "rejected": 398,
+        "to_review": 2
+      },
+      "hole_size": {
+        "passed": {
+          "count": 0,
+          "of": 400,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.00951
+          ]
+        },
+        "rejected": 400,
+        "to_review": 0
+      }
+    },
+    "unknown_passed": {
+      "count": 10,
+      "of": 600,
+      "share": 0.01667,
+      "ci95": [
+        0.00908,
+        0.03041
+      ]
+    },
+    "per_unknown": {
+      "crack": {
+        "passed": {
+          "count": 1,
+          "of": 150,
+          "share": 0.00667,
+          "ci95": [
+            0.00118,
+            0.03679
+          ]
+        },
+        "rejected": 124,
+        "to_review": 25
+      },
+      "rust": {
+        "passed": {
+          "count": 1,
+          "of": 150,
+          "share": 0.00667,
+          "ci95": [
+            0.00118,
+            0.03679
+          ]
+        },
+        "rejected": 117,
+        "to_review": 32
+      },
+      "swarf": {
+        "passed": {
+          "count": 0,
+          "of": 150,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.02497
+          ]
+        },
+        "rejected": 19,
+        "to_review": 131
+      },
+      "dent": {
+        "passed": {
+          "count": 8,
+          "of": 150,
+          "share": 0.05333,
+          "ci95": [
+            0.02727,
+            0.10171
+          ]
+        },
+        "rejected": 33,
+        "to_review": 109
+      }
+    }
+  }
+}
