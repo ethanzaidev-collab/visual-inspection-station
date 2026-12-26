@@ -90,9 +90,50 @@ Check them yourself, without the pictures: `python -m eval.replay_sealed` judges
 
 Between the tested strengths nothing was measured. Every row: `eval/results/robustness-v1.json`.
 
-### Real photographs
+### Real defects on real castings
 
-Only the comparison with good parts can be tried on other pictures; the station itself knows one plate. It was tried on [VisA](https://github.com/amazon-science/spot-diff) (Zou et al., 2022, CC BY 4.0), photographs of twelve kinds of object, learning from normal pictures only. The method was adapted on two kinds of circuit board, committed (`ac76ba0`), and run once on the other ten.
+The plate above is drawn. This is what happens on real metal: photographs of aluminium castings from the [Metal Surface Defect Dataset](https://doi.org/10.57760/sciencedb.10794) (Wu et al., 2025, CC BY 4.0), with eight kinds of defect marked by its authors. Two finders learned from the defects of 753 parts: small heads on a frozen DINOv2-S, and a ResNet-18 trained in all its layers. Limits were chosen on 215 other parts. Then the code was committed (`75b6578`) and the sealed parts were judged once.
+
+**At 5% false alarms they found 67% of the defective pictures and 86% of the defective parts. On parts photographed a month later, 50% and 73%.**
+
+| | 322 parts from the same weeks | 221 parts a month later |
+|---|---|---|
+| Area under the ROC curve | 0.920 | 0.862 |
+| Limit for 2% false alarms: defective pictures found | 381 of 706 (54%) | 200 of 549 (36%) |
+| ... good pictures flagged | 25 of 1124 (2%) | 11 of 830 (1%) |
+| Limit for 5% false alarms: defective pictures found | 474 of 706 (67%) | 273 of 549 (50%) |
+| ... good pictures flagged | 55 of 1124 (5%) | 37 of 830 (4%) |
+| Limit for 10% false alarms: defective pictures found | 558 of 706 (79%) | 363 of 549 (66%) |
+| ... good pictures flagged | 108 of 1124 (10%) | 69 of 830 (8%) |
+| Defective parts with at least one defect found, at 5% | 270 of 314 (86%) | 151 of 206 (73%) |
+| Found ones pointed at in the right place, at 5% | 394 of 474 (83%) | 237 of 273 (87%) |
+| Learning from good pictures only, DINOv2-S: found | 32 of 706 (5%) | 70 of 549 (13%) |
+| ... good pictures flagged | 24 of 1124 (2%) | 126 of 830 (15%) |
+| Learning from good pictures only, ResNet-18: found | 39 of 706 (6%) | 32 of 549 (6%) |
+| ... good pictures flagged | 11 of 1124 (1%) | 76 of 830 (9%) |
+
+| Defect | Found, same weeks | Found, a month later |
+|---|---|---|
+| Inclusion | 236 of 320 | 135 of 191 |
+| Dent | 47 of 159 | 79 of 206 |
+| Parting line crack | 127 of 137 | 35 of 62 |
+| Mould scuffing | 35 of 44 | 1 of 8 |
+| Pockmarks | 18 of 19 | 12 of 35 |
+| Stamp collapse | 26 of 31 | 0 of 32 |
+| Cut marks | 5 of 17 | 23 of 28 |
+| Misrun | 2 of 3 | 1 of 1 |
+
+What to take from it:
+
+* **Real defects are much harder than drawn ones.** Many kinds are mostly found in the first column. Dents, which only bend the light, are mostly missed; they were the weak spot on the drawn plate too. This version should not pass or reject castings alone.
+* **A month matters.** The same code and limits judged both columns; the parts, and perhaps the light and the moulds, had changed. "Stamp collapse" went from 26 of 31 to 0 of 32. A line needs the drift alarm, regular checks on known parts, and retraining.
+* **Good parts alone are not enough here.** The comparison with good parts, which does fairly well on VisA below, fails on these rough, curved surfaces with either feature network: an area under the curve of 0.61 and 0.63 for the same weeks, and below 0.5, no better than guessing, a month later. This kind of part needs marked defects.
+
+How the test was kept honest: the published split has pictures of 327 parts on both sides, so it was replaced by one that keeps every part on one side. The published boxes lack their lower edge, so "the right place" means inside the columns of a box and below its upper edge, which is generous. One of the 9,239 pictures arrived damaged and is left out. Nearly every part in this dataset has some defect, so the share of good *parts* that would be stopped cannot be measured. Every score is in `eval/results/castings.csv.gz`; `python -m eval.castings` counts them again, and so does CI. The trained finders are not in the repository, `training/castings.py` makes them.
+
+### Other real objects, learning from good ones only
+
+The comparison with good parts, which needs no defects to learn from, was also tried on [VisA](https://github.com/amazon-science/spot-diff) (Zou et al., 2022, CC BY 4.0), photographs of twelve kinds of object, learning from normal pictures only. The method was adapted on two kinds of circuit board, committed (`ac76ba0`), and run once on the other ten.
 
 **On the ten it had not seen, it noticed 643 of 1,000 defective objects (61 to 67%) and flagged 9 of 762 normal ones (0.6 to 2.2%; it aims for 2%).** False alarms stay where they should. Defects do not all show: from 95 of 100 on chewing gum to 26 of 100 on small loose macaroni. So this check alone is not enough for a line. It is a net under the trained defect network, and whether it holds has to be measured on your parts.
 
@@ -125,6 +166,8 @@ Only the comparison with good parts can be tried on other pictures; the station 
 | 100 | 0.927 | 57% | 34% to 81% | 1.6% | 2.0% |
 
 Telling good from bad improves slowly after 10 to 20 pictures. The limit is the weak point: with so few pictures it depends on which ones were drawn, and below about 50 a false-alarm rate of 2% cannot be promised at all. "Promised at most" is what the method guarantees when new pictures resemble the old ones; the measured rates kept it on average.
+
+**A stronger feature network helps on these.** With 200 good pictures each, DINOv2-S instead of ResNet-18 noticed 883 instead of 742 of the 1,200 defective objects, at 2.4% instead of 2.2% false alarms (`eval/results/visa-features.json`). That is a development result: the network's layer and score were chosen on these same pictures. The station still uses ResNet-18: on 8 threads it reads a picture in 0.03 seconds, DINOv2-S in 0.35.
 
 An earlier version was reported here on pcb1 alone: 90 of 100 noticed, 8 flagged (`eval/results/visa-pcb1.json`). That was a kind it does well on, and said too little. Since then the limit is found without setting pictures aside, and pcb1 counts as a kind the method was adapted on. Raw results are in `eval/results/visa/`; `python -m eval.visa` prints these tables.
 
@@ -186,7 +229,8 @@ The pages are built from `web/` with `npm ci && npm run build`. The result is co
 ## Known limits
 
 * One part, one camera position, one kind of light, all of them drawn.
-* On real photographs, the comparison with good parts missed about a third of the defects, and most of them on some kinds of object.
+* On real castings, a third of the defective pictures was missed at 5% false alarms, and half of them a month later. Those finders are an experiment beside the station, not part of it.
+* On other real objects, the comparison with good parts missed about a third of the defects, and most of them on some kinds of object.
 * Shallow dents get through (8 of 150). Asking for one step more care would have passed 1 of the 600 unknown defects instead of 10, and sent 12% of good parts to a person instead of 4%.
 * Nothing protects against pictures made to fool it.
 * Pictures and records are kept forever. There is no clean-up, and no limit on how much a machine with a key can send.
@@ -200,7 +244,7 @@ What changes, from least to most work:
 
 1. **Acceptance limits.** `config/part.json` holds the longest scratch, the largest stain, the deepest chip and the hole tolerance. Changing them needs no new model as long as the defects stay the same kind. Measure again afterwards: the test parts were drawn around the present limits.
 2. **Another flat plate with holes.** Size, corner radius and hole positions are in the same file. The models have to be trained again.
-3. **Your own photographs.** This is the real work, and it is not done here. The training code takes its pictures from the drawing program, which knows the outline of every defect. For a real line that has to be replaced by a loader for photographs of good parts, and of defects with their outlines marked. Good parts under the final light and camera come first, because the comparison with good parts needs no defects: at least 50, better a few hundred ([why](#real-photographs)).
+3. **Your own photographs.** This is the real work, and it is not done here. The training code takes its pictures from the drawing program, which knows the outline of every defect. For a real line that has to be replaced by a loader for photographs of good parts, and of defects with their outlines marked. Good parts under the final light and camera come first, because the comparison with good parts needs no defects: at least 50, better a few hundred ([why](#other-real-objects-learning-from-good-ones-only)). Rough or curved surfaces need marked defects from the start ([why](#real-defects-on-real-castings)).
 4. **Another shape.** Finding and straightening the part assumes a rectangular plate, lighter than the belt. Other shapes need their own `inspection/locate.py`.
 5. **Your line.** A camera or controller sends each picture to one HTTP address and gets the verdict back ([docs/api.md](docs/api.md)). Moving the part off the belt is up to the controller.
 
@@ -214,7 +258,7 @@ config/       the part, the limits, training settings, shifts, the simulated cam
 models/v1/    the model that comes with it, its thresholds and what it measured on the validation parts
 synth/        draws the parts, and builds the fixed splits
 training/     trains, exports and calibrates a model, or retrains one from reviews
-eval/         the sealed test, robustness, timing, real photographs. results/ has the raw numbers
+eval/         the sealed test, robustness, timing, real castings and other real photographs. results/ has the raw numbers
 data/         sample pictures, and the list and hash of every part in every split
 web/          source of the interface (Svelte)
 tests/        automated tests

@@ -12,6 +12,10 @@ Building the pages uses Vite, which brings lightningcss (MPL-2.0). It is a build
 
 VisA (Zou et al., "SPot-the-Difference Self-Supervised Pre-training for Anomaly Detection and Segmentation", ECCV 2022, CC BY 4.0) was used for one experiment. None of its pictures is in this repository, only the counts in `eval/results/visa-pcb1.json` and `eval/results/visa/`.
 
+The Metal Surface Defect Dataset (Lin Wu et al., "A dataset for surface defect detection on complex structured parts based on photometric stereo", Scientific Data 12, 2025; data: https://doi.org/10.57760/sciencedb.10794, CC BY 4.0) was used for the experiment on real castings. None of its pictures is in this repository. `data/splits/castings.csv` lists their names with a split made here and the kinds of defect they were marked with; `eval/results/castings*` holds scores and counts.
+
+DINOv2 ViT-S/14 (Oquab et al., "DINOv2: Learning Robust Visual Features without Supervision", 2023; Apache-2.0) was used in that experiment and in one on VisA. Its weights are not in this repository. `training/vit.py` is an implementation written here that loads them.
+
 The method of the anomaly check follows PatchCore (Roth et al., "Towards Total Recall in Industrial Anomaly Detection", CVPR 2022). The code is written for this project.
 
 Why not Ultralytics YOLO, which many job posts name: it is AGPL-3.0, and its publisher states that models trained with it are too. That does not fit an MIT repository, or a client who wants to keep their own code private.

@@ -1,0 +1,299 @@
+{
+ "what": "Two feature networks for the comparison with good parts, on all twelve kinds of VisA. A development result: the choice was made on these pictures.",
+ "good_pictures": 200,
+ "aimed_at_false_alarms": 0.02,
+ "networks": {
+  "resnet18": "stages 1 to 3, mean of the 30 most unusual of 9408 cells",
+  "dinov2": "ViT-S/14, layer 10, mean of the 10 most unusual of 3072 cells"
+ },
+ "kinds": {
+  "candle": {
+   "resnet18": {
+    "auroc": 0.933,
+    "noticed": [
+     46,
+     100
+    ],
+    "flagged": [
+     1,
+     100
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.9679,
+    "noticed": [
+     59,
+     100
+    ],
+    "flagged": [
+     1,
+     100
+    ]
+   }
+  },
+  "capsules": {
+   "resnet18": {
+    "auroc": 0.8747,
+    "noticed": [
+     43,
+     100
+    ],
+    "flagged": [
+     1,
+     60
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.9958,
+    "noticed": [
+     78,
+     100
+    ],
+    "flagged": [
+     1,
+     60
+    ]
+   }
+  },
+  "cashew": {
+   "resnet18": {
+    "auroc": 0.9092,
+    "noticed": [
+     54,
+     100
+    ],
+    "flagged": [
+     0,
+     50
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.9782,
+    "noticed": [
+     71,
+     100
+    ],
+    "flagged": [
+     1,
+     50
+    ]
+   }
+  },
+  "chewinggum": {
+   "resnet18": {
+    "auroc": 0.9846,
+    "noticed": [
+     93,
+     100
+    ],
+    "flagged": [
+     0,
+     50
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.9964,
+    "noticed": [
+     95,
+     100
+    ],
+    "flagged": [
+     1,
+     50
+    ]
+   }
+  },
+  "fryum": {
+   "resnet18": {
+    "auroc": 0.9432,
+    "noticed": [
+     61,
+     100
+    ],
+    "flagged": [
+     0,
+     50
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.9914,
+    "noticed": [
+     84,
+     100
+    ],
+    "flagged": [
+     0,
+     50
+    ]
+   }
+  },
+  "macaroni1": {
+   "resnet18": {
+    "auroc": 0.8699,
+    "noticed": [
+     22,
+     100
+    ],
+    "flagged": [
+     4,
+     100
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.9323,
+    "noticed": [
+     37,
+     100
+    ],
+    "flagged": [
+     2,
+     100
+    ]
+   }
+  },
+  "macaroni2": {
+   "resnet18": {
+    "auroc": 0.7554,
+    "noticed": [
+     10,
+     100
+    ],
+    "flagged": [
+     2,
+     100
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.9179,
+    "noticed": [
+     35,
+     100
+    ],
+    "flagged": [
+     0,
+     100
+    ]
+   }
+  },
+  "pcb1": {
+   "resnet18": {
+    "auroc": 0.9596,
+    "noticed": [
+     88,
+     100
+    ],
+    "flagged": [
+     5,
+     100
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.956,
+    "noticed": [
+     86,
+     100
+    ],
+    "flagged": [
+     5,
+     100
+    ]
+   }
+  },
+  "pcb2": {
+   "resnet18": {
+    "auroc": 0.9296,
+    "noticed": [
+     80,
+     100
+    ],
+    "flagged": [
+     4,
+     100
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.9555,
+    "noticed": [
+     76,
+     100
+    ],
+    "flagged": [
+     3,
+     100
+    ]
+   }
+  },
+  "pcb3": {
+   "resnet18": {
+    "auroc": 0.9631,
+    "noticed": [
+     72,
+     100
+    ],
+    "flagged": [
+     0,
+     101
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.9646,
+    "noticed": [
+     82,
+     100
+    ],
+    "flagged": [
+     2,
+     101
+    ]
+   }
+  },
+  "pcb4": {
+   "resnet18": {
+    "auroc": 0.9925,
+    "noticed": [
+     83,
+     100
+    ],
+    "flagged": [
+     3,
+     101
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.9856,
+    "noticed": [
+     89,
+     100
+    ],
+    "flagged": [
+     6,
+     101
+    ]
+   }
+  },
+  "pipe_fryum": {
+   "resnet18": {
+    "auroc": 0.9938,
+    "noticed": [
+     90,
+     100
+    ],
+    "flagged": [
+     1,
+     50
+    ]
+   },
+   "dinov2": {
+    "auroc": 0.9942,
+    "noticed": [
+     91,
+     100
+    ],
+    "flagged": [
+     1,
+     50
+    ]
+   }
+  }
+ }
+}

@@ -234,7 +234,9 @@ def count(facts: dict) -> dict:
             },
             "at": {name: judged(both, v["limit"]) for name, v in limits.items()},
             "per_kind": {
-                k: share(sum(v > mid for v, has in zip(both, kinds, strict=True) if k in has), sum(k in has for has in kinds))
+                k: share(
+                    int(sum(v > mid for v, has in zip(both, kinds, strict=True) if k in has)), sum(k in has for has in kinds)
+                )
                 for k in KINDS
             },
             "defective_parts_caught": share(sum(caught), len(caught)),
