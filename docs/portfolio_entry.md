@@ -1,6 +1,6 @@
-# Upwork portfolio entry
+# Portfolio entry
 
-The fields fit the limits of Upwork's portfolio form: a title of up to 70 characters, a role of up to 100, a description of up to 600, and up to five skills. The numbers come from the README; keep them, and the test count, in step with it.
+The fields are kept within the limits of a typical portfolio form: a title of up to 70 characters, a role of up to 100, a description of up to 600, and up to five skills. The numbers come from the README; keep them, and the test count, in step with it.
 
 ## Title
 
