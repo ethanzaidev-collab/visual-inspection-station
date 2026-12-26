@@ -1,5 +1,7 @@
 # Visual Inspection Station
 
+[![tests](https://github.com/ethanzaidev-collab/visual-inspection-station/actions/workflows/tests.yml/badge.svg)](https://github.com/ethanzaidev-collab/visual-inspection-station/actions/workflows/tests.yml)
+
 Looks at one photo of a stamped plate at a time and decides: pass, reject, or send to a person.
 
 > This is a personal demo project on synthetic data. Every picture is drawn by a program in this repository; none comes from a factory. The numbers it produces describe how the system does on these drawings, not on a real line.
@@ -16,26 +18,6 @@ On 5,600 drawn test parts that were locked away until the pipeline was finished,
 |---|---|---|
 | ![Alarm on the line page](docs/images/line-light-dimmed.jpg) | ![The two limits and the counts behind them](docs/images/limits.jpg) | ![Comparison of two models](docs/images/model-refused.jpg) |
 
-## Run it
-
-Python 3.11 or newer. No GPU, no API key, no account.
-
-```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
-python -m inspection.api --demo
-```
-
-Open http://127.0.0.1:8280, pick the supervisor, and start the belt. A simulated camera draws a new part every two seconds. The demo listens on this computer only, because anyone who can open it can sign in as anyone.
-
-Without the pages:
-
-```bash
-python -m inspection.cli data/samples/*.png
-```
-
-For real use, leave out `--demo`, add people with `python -m inspection.accounts add "Name" --role reviewer`, and give cameras a key through `INSPECT_API_KEYS` (see `.env.example`). `docs/api.md` describes the HTTP interface.
-
 ## How a verdict is reached
 
 1. **Is the picture usable?** Too dark, too noisy, or taken from the wrong place: nothing is decided, a person looks.
@@ -49,6 +31,16 @@ For real use, leave out `--demo`, add people with `python -m inspection.accounts
 * **The light or the camera changes.** Eight numbers from every picture are followed with a control chart. When they shift, the station says so, becomes stricter, and has a person look at one in four parts it would pass, until the pictures are normal again.
 * **Someone moves the limits.** Two limits can be moved: how clean a part must look to pass, and how sure the station must be to reject. The page shows what that would have done on parts whose condition is known. Who changed what, and when, is in the log.
 * **A model is retrained from the reviews.** The new version is compared with the one in use on the same 1,020 parts. If it misses one defect more, passes one unknown defect more, or rejects one good part more, it cannot be put in use. Those parts are a split of their own, not the test split. It must not miss or wrongly reject more of the 1,750 validation parts either.
+
+## What can go wrong, and what stops it
+
+* **A model is fooled.** Models only say where something looks odd. Code decides, holes are measured, and a part that looks unlike the good ones goes to a person. That catches most defects no model was shown, not all: ten of 600 got through, see [Results](#results).
+* **A person teaches it something wrong.** Twelve pitted parts were marked "released as good" and a model was trained from them. The gate refused it: it passed 2 unknown defects where the old one passed none (`eval/poisoned_reviews.py`). The gate can only catch what its 1,020 parts show.
+* **Somebody hides a decision.** Reviews, limits, model changes and log entries can only be added. Each log entry carries the hash of the one before, so an edit in the database file shows. Someone who can rewrite the whole file can also rebuild the chain.
+* **A stranger gets in.** Apart from signing in and a health check, every route needs a role or a key. The table of who may do what is written down twice, in the code and in the tests, and has to cover every route.
+* **A hostile upload.** Size, format and pixel count are checked before anything is unpacked. File names are never used.
+
+Review of this code found, among others, and fixed: good parts rejected wholesale under strong noise; a long faint scratch passed as two short ones; loosened limits making it easier for a worse model to pass the gate; a server error from oversized part numbers; a line page that recomputed the whole shift twice a second; and the exporter writing the builder's file paths into the model files. The tests were tried by breaking the code on purpose in 38 places. Six of those went unnoticed at first. One was a condition that did nothing and was removed; the other five now have tests. While filming the demo, a retrained model passed the gate although it missed one validation scratch more than the old one; the gate now looks at those parts too.
 
 ## Results
 
@@ -114,29 +106,29 @@ One part after the other, 300 parts, AMD Ryzen 9 7950X 16-Core Processor:
 
 The computer was in everyday use at the time; a second run gave medians within 2% of these. Training v1 took about 15 minutes on the same processor, a retraining from reviews about four. No graphics card was used, and no other hardware was tried.
 
-## What can go wrong, and what stops it
-
-* **A model is fooled.** Models only say where something looks odd. Code decides, holes are measured, and a part that looks unlike the good ones goes to a person. That catches most defects no model was shown, not all: see the ten above.
-* **A person teaches it something wrong.** Twelve pitted parts were marked "released as good" and a model was trained from them. The gate refused it: it passed 2 unknown defects where the old one passed none (`eval/poisoned_reviews.py`). The gate can only catch what its 1,020 parts show.
-* **Somebody hides a decision.** Reviews, limits, model changes and log entries can only be added. Each log entry carries the hash of the one before, so an edit in the database file shows. Someone who can rewrite the whole file can also rebuild the chain.
-* **A stranger gets in.** Apart from signing in and a health check, every route needs a role or a key. The table of who may do what is written down twice, in the code and in the tests, and has to cover every route.
-* **A hostile upload.** Size, format and pixel count are checked before anything is unpacked. File names are never used.
-
-Review of this code found, among others, and fixed: good parts rejected wholesale under strong noise; a long faint scratch passed as two short ones; loosened limits making it easier for a worse model to pass the gate; a server error from oversized part numbers; a line page that recomputed the whole shift twice a second; and the exporter writing the builder's file paths into the model files. The tests were tried by breaking the code on purpose in 38 places. Six of those went unnoticed at first. One was a condition that did nothing and was removed; the other five now have tests. While filming the demo, a retrained model passed the gate although it missed one validation scratch more than the old one; the gate now looks at those parts too.
-
 ## What leaves this machine
 
 Nothing. The station makes no outgoing connection, and the pages load nothing from elsewhere. Pictures, records and trained models stay in the data folder (`var/`).
 
-## Known limits
+## Run it
 
-* One part, one camera position, one kind of light, all of them drawn.
-* Shallow dents get through (8 of 150). Asking for one step more care would have passed 1 of the 600 unknown defects instead of 10, and sent 12% of good parts to a person instead of 4%.
-* Nothing protects against pictures made to fool it.
-* Pictures and records are kept forever. There is no clean-up, and no limit on how much a machine with a key can send.
-* A stranger who knows a name can lock it out for up to 15 minutes at a time by guessing passwords.
-* No real camera, PLC or factory system was connected.
-* Written for one station and one SQLite file, not for a plant.
+Python 3.11 or newer. No GPU, no API key, no account.
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python -m inspection.api --demo
+```
+
+Open http://127.0.0.1:8280, pick the supervisor, and start the belt. A simulated camera draws a new part every two seconds. The demo listens on this computer only, because anyone who can open it can sign in as anyone.
+
+Without the pages:
+
+```bash
+python -m inspection.cli data/samples/*.png
+```
+
+For real use, leave out `--demo`, add people with `python -m inspection.accounts add "Name" --role reviewer`, and give cameras a key through `INSPECT_API_KEYS` (see `.env.example`). `docs/api.md` describes the HTTP interface.
 
 ## Train a model
 
@@ -156,6 +148,44 @@ pytest
 ```
 
 The pages are built from `web/` with `npm ci && npm run build`. The result is committed, so that nothing but Python is needed to run the station.
+
+## Known limits
+
+* One part, one camera position, one kind of light, all of them drawn.
+* Shallow dents get through (8 of 150). Asking for one step more care would have passed 1 of the 600 unknown defects instead of 10, and sent 12% of good parts to a person instead of 4%.
+* Nothing protects against pictures made to fool it.
+* Pictures and records are kept forever. There is no clean-up, and no limit on how much a machine with a key can send.
+* A stranger who knows a name can lock it out for up to 15 minutes at a time by guessing passwords.
+* No real camera, PLC or factory system was connected.
+* Written for one station and one SQLite file, not for a plant.
+
+## Adapting it to your parts
+
+What changes, from least to most work:
+
+1. **Acceptance limits.** `config/part.json` holds the longest scratch, the largest stain, the deepest chip and the hole tolerance. Changing them needs no new model as long as the defects stay the same kind. Measure again afterwards: the test parts were drawn around the present limits.
+2. **Another flat plate with holes.** Size, corner radius and hole positions are in the same file. The models have to be trained again.
+3. **Your own photographs.** This is the real work, and it is not done here. The training code takes its pictures from the drawing program, which knows the outline of every defect. For a real line that has to be replaced by a loader for photographs of good parts, and of defects with their outlines marked. A few hundred good parts under the final light and camera come first, because the comparison with good parts needs no defects.
+4. **Another shape.** Finding and straightening the part assumes a rectangular plate, lighter than the belt. Other shapes need their own `inspection/locate.py`.
+5. **Your line.** A camera or controller sends each picture to one HTTP address and gets the verdict back ([docs/api.md](docs/api.md)). Moving the part off the belt is up to the controller.
+
+Before any part is judged for real, run it next to the present inspection for a while and compare.
+
+## Project layout
+
+```
+inspection/   what runs at the station: locate, measure, find, decide, keep, serve. pages/ is the built interface
+config/       the part, the limits, training settings, shifts, the simulated camera
+models/v1/    the model that comes with it, its thresholds and what it measured on the validation parts
+synth/        draws the parts, and builds the fixed splits
+training/     trains, exports and calibrates a model, or retrains one from reviews
+eval/         the sealed test, robustness, timing, real photographs. results/ has the raw numbers
+data/         sample pictures, and the list and hash of every part in every split
+web/          source of the interface (Svelte)
+tests/        automated tests
+tools/        license check, samples, the demo recording
+docs/         HTTP interface, demo video
+```
 
 ## License
 
