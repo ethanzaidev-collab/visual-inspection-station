@@ -4,7 +4,7 @@
 
 Looks at one photo of a stamped plate at a time and decides: pass, reject, or send to a person.
 
-> This is a personal demo project on synthetic data. Every picture is drawn by a program in this repository; none comes from a factory. The numbers it produces describe how the system does on these drawings, not on a real line.
+> This is a personal demo project on synthetic data. The station knows one part, and every picture of that part is drawn by a program in this repository. Its numbers describe how it does on these drawings, not on a real line. How far that is from real metal was tried in a separate experiment, on photographs of [real castings](#real-defects-on-real-castings) from a public dataset. The result is clearly worse.
 
 On 5,600 drawn test parts that were locked away until the pipeline was finished, and used once: **none of 2,000 known defects was passed, none of 3,000 good parts was rejected, 4.1% of good parts were sent to a person, and 10 of 600 defects of kinds it had never been shown were passed.** The details, and what they do not say, are under [Results](#results).
 
