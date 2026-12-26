@@ -27,6 +27,7 @@ from datetime import UTC, datetime
 
 import numpy as np
 from PIL import Image
+from scipy.stats import rankdata
 
 from eval.run_sealed import git
 from inspection import registry
@@ -157,8 +158,9 @@ def remember(readers, part: np.ndarray, seed: int = 0, spots: int = CELLS) -> Me
 
 
 def auroc(good, bad) -> float:
-    ranks = np.concatenate([good, bad]).argsort().argsort()
-    return float((ranks[len(good) :].sum() - len(bad) * (len(bad) - 1) / 2) / (len(good) * len(bad)))
+    """The chance that a bad one scores higher than a good one. A tie counts half, whatever order a sort leaves it in."""
+    ranks = rankdata(np.concatenate([good, bad]))
+    return float((ranks[len(good) :].sum() - len(bad) * (len(bad) + 1) / 2) / (len(good) * len(bad)))
 
 
 def measure(kind: str, threads: int, say=print) -> dict:

@@ -1659,7 +1659,7 @@
     }
    },
    "good_parts_only_resnet18": {
-    "auroc": 0.4838,
+    "auroc": 0.4837,
     "found": {
      "count": 32,
      "of": 549,

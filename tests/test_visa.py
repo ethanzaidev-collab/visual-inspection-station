@@ -22,6 +22,7 @@ def test_the_limit_keeps_its_promise_on_new_scores():
 def test_auroc_counts_the_pairs_in_the_right_order():
     assert visa.auroc(np.array([1.0, 2.0]), np.array([3.0, 4.0])) == 1
     assert visa.auroc(np.array([1.0, 4.0]), np.array([2.0, 3.0])) == 0.5
+    assert visa.auroc(np.array([1.0, 2.0]), np.array([2.0, 2.0])) == 0.75, "a tie counts half"
 
 
 def test_a_good_picture_is_not_scored_against_its_own_cells(monkeypatch):
