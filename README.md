@@ -6,6 +6,16 @@ Looks at one photo of a stamped plate at a time and decides: pass, reject, or se
 
 On 5,600 drawn test parts that were locked away until the pipeline was finished, and used once: **none of 2,000 known defects was passed, none of 3,000 good parts was rejected, 4.1% of good parts were sent to a person, and 10 of 600 defects of kinds it had never been shown were passed.** The details, and what they do not say, are under [Results](#results).
 
+## Demo
+
+[![A dent, a kind of defect the model was never shown, marked as an unknown anomaly and sent to a person](docs/images/line-unknown-defect.jpg)](docs/demo.mp4)
+
+**[Watch the demo (1 min 46 s)](docs/demo.mp4).** Recorded from the running station; only the wait for training is cut short. What was arranged for it is in [docs/demo_video_script.md](docs/demo_video_script.md).
+
+| The light changed, and the station noticed | What each limit costs | A worse model is refused |
+|---|---|---|
+| ![Alarm on the line page](docs/images/line-light-dimmed.jpg) | ![The two limits and the counts behind them](docs/images/limits.jpg) | ![Comparison of two models](docs/images/model-refused.jpg) |
+
 ## Run it
 
 Python 3.11 or newer. No GPU, no API key, no account.
