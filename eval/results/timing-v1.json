@@ -1,0 +1,36 @@
+{
+ "model": "v1",
+ "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+ "logical_cpus": 32,
+ "load_before": 6.8,
+ "parts": 300,
+ "by_threads": {
+  "1": {
+   "median_ms": 125.9,
+   "p95_ms": 137.8,
+   "median_by_step_ms": {
+    "locate": 34.1,
+    "known_defects": 20.2,
+    "anomaly": 67.9
+   }
+  },
+  "4": {
+   "median_ms": 90.2,
+   "p95_ms": 101.0,
+   "median_by_step_ms": {
+    "locate": 34.9,
+    "known_defects": 14.0,
+    "anomaly": 36.3
+   }
+  },
+  "8": {
+   "median_ms": 91.3,
+   "p95_ms": 105.7,
+   "median_by_step_ms": {
+    "locate": 35.7,
+    "known_defects": 10.1,
+    "anomaly": 39.0
+   }
+  }
+ }
+}

@@ -1,0 +1,1109 @@
+{
+ "model": "v1",
+ "parts": {
+  "good": 200,
+  "scratch": 30,
+  "edge_chip": 30,
+  "missing_hole": 30,
+  "stain": 30,
+  "hole_size": 30,
+  "crack": 25,
+  "rust": 25,
+  "swarf": 25,
+  "dent": 25
+ },
+ "results": [
+  {
+   "disturbance": "none",
+   "strength": 0,
+   "unit": "",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 2,
+    "of": 100,
+    "share": 0.02,
+    "ci95": [
+     0.0055,
+     0.07001
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 3,
+    "of": 200,
+    "share": 0.015,
+    "ci95": [
+     0.00511,
+     0.04317
+    ]
+   }
+  },
+  {
+   "disturbance": "light",
+   "strength": 0.4,
+   "unit": "times the usual light",
+   "not_judged": 450,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 200,
+    "of": 200,
+    "share": 1.0,
+    "ci95": [
+     0.98115,
+     1.0
+    ]
+   }
+  },
+  {
+   "disturbance": "light",
+   "strength": 0.6,
+   "unit": "times the usual light",
+   "not_judged": 450,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 200,
+    "of": 200,
+    "share": 1.0,
+    "ci95": [
+     0.98115,
+     1.0
+    ]
+   }
+  },
+  {
+   "disturbance": "light",
+   "strength": 0.8,
+   "unit": "times the usual light",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 2,
+    "of": 100,
+    "share": 0.02,
+    "ci95": [
+     0.0055,
+     0.07001
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 4,
+    "of": 200,
+    "share": 0.02,
+    "ci95": [
+     0.0078,
+     0.05029
+    ]
+   }
+  },
+  {
+   "disturbance": "light",
+   "strength": 1.25,
+   "unit": "times the usual light",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 2,
+    "of": 200,
+    "share": 0.01,
+    "ci95": [
+     0.00275,
+     0.03572
+    ]
+   }
+  },
+  {
+   "disturbance": "light",
+   "strength": 1.5,
+   "unit": "times the usual light",
+   "not_judged": 155,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 78,
+    "of": 200,
+    "share": 0.39,
+    "ci95": [
+     0.32508,
+     0.45906
+    ]
+   }
+  },
+  {
+   "disturbance": "blur",
+   "strength": 0.3,
+   "unit": "px added blur (sigma)",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 2,
+    "of": 100,
+    "share": 0.02,
+    "ci95": [
+     0.0055,
+     0.07001
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 3,
+    "of": 200,
+    "share": 0.015,
+    "ci95": [
+     0.00511,
+     0.04317
+    ]
+   }
+  },
+  {
+   "disturbance": "blur",
+   "strength": 0.6,
+   "unit": "px added blur (sigma)",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 1,
+    "of": 100,
+    "share": 0.01,
+    "ci95": [
+     0.00177,
+     0.05449
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 3,
+    "of": 200,
+    "share": 0.015,
+    "ci95": [
+     0.00511,
+     0.04317
+    ]
+   }
+  },
+  {
+   "disturbance": "blur",
+   "strength": 0.9,
+   "unit": "px added blur (sigma)",
+   "not_judged": 82,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 59,
+    "of": 200,
+    "share": 0.295,
+    "ci95": [
+     0.23614,
+     0.36159
+    ]
+   }
+  },
+  {
+   "disturbance": "blur",
+   "strength": 1.2,
+   "unit": "px added blur (sigma)",
+   "not_judged": 450,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 200,
+    "of": 200,
+    "share": 1.0,
+    "ci95": [
+     0.98115,
+     1.0
+    ]
+   }
+  },
+  {
+   "disturbance": "blur",
+   "strength": 1.6,
+   "unit": "px added blur (sigma)",
+   "not_judged": 450,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 200,
+    "of": 200,
+    "share": 1.0,
+    "ci95": [
+     0.98115,
+     1.0
+    ]
+   }
+  },
+  {
+   "disturbance": "rotation",
+   "strength": 1,
+   "unit": "degrees",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 4,
+    "of": 200,
+    "share": 0.02,
+    "ci95": [
+     0.0078,
+     0.05029
+    ]
+   }
+  },
+  {
+   "disturbance": "rotation",
+   "strength": 2,
+   "unit": "degrees",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 1,
+    "of": 100,
+    "share": 0.01,
+    "ci95": [
+     0.00177,
+     0.05449
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 5,
+    "of": 200,
+    "share": 0.025,
+    "ci95": [
+     0.01072,
+     0.05718
+    ]
+   }
+  },
+  {
+   "disturbance": "rotation",
+   "strength": 4,
+   "unit": "degrees",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 1,
+    "of": 100,
+    "share": 0.01,
+    "ci95": [
+     0.00177,
+     0.05449
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 2,
+    "of": 200,
+    "share": 0.01,
+    "ci95": [
+     0.00275,
+     0.03572
+    ]
+   }
+  },
+  {
+   "disturbance": "rotation",
+   "strength": 6,
+   "unit": "degrees",
+   "not_judged": 228,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 1,
+    "of": 100,
+    "share": 0.01,
+    "ci95": [
+     0.00177,
+     0.05449
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 100,
+    "of": 200,
+    "share": 0.5,
+    "ci95": [
+     0.43136,
+     0.56864
+    ]
+   }
+  },
+  {
+   "disturbance": "rotation",
+   "strength": 10,
+   "unit": "degrees",
+   "not_judged": 450,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 200,
+    "of": 200,
+    "share": 1.0,
+    "ci95": [
+     0.98115,
+     1.0
+    ]
+   }
+  },
+  {
+   "disturbance": "shift",
+   "strength": 5,
+   "unit": "px along the diagonal",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 2,
+    "of": 100,
+    "share": 0.02,
+    "ci95": [
+     0.0055,
+     0.07001
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 2,
+    "of": 200,
+    "share": 0.01,
+    "ci95": [
+     0.00275,
+     0.03572
+    ]
+   }
+  },
+  {
+   "disturbance": "shift",
+   "strength": 10,
+   "unit": "px along the diagonal",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 1,
+    "of": 100,
+    "share": 0.01,
+    "ci95": [
+     0.00177,
+     0.05449
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 2,
+    "of": 200,
+    "share": 0.01,
+    "ci95": [
+     0.00275,
+     0.03572
+    ]
+   }
+  },
+  {
+   "disturbance": "shift",
+   "strength": 20,
+   "unit": "px along the diagonal",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 1,
+    "of": 100,
+    "share": 0.01,
+    "ci95": [
+     0.00177,
+     0.05449
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 3,
+    "of": 200,
+    "share": 0.015,
+    "ci95": [
+     0.00511,
+     0.04317
+    ]
+   }
+  },
+  {
+   "disturbance": "shift",
+   "strength": 35,
+   "unit": "px along the diagonal",
+   "not_judged": 341,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 148,
+    "of": 200,
+    "share": 0.74,
+    "ci95": [
+     0.67509,
+     0.79586
+    ]
+   }
+  },
+  {
+   "disturbance": "shift",
+   "strength": 60,
+   "unit": "px along the diagonal",
+   "not_judged": 450,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 200,
+    "of": 200,
+    "share": 1.0,
+    "ci95": [
+     0.98115,
+     1.0
+    ]
+   }
+  },
+  {
+   "disturbance": "noise",
+   "strength": 0.005,
+   "unit": "added noise (share of full scale)",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 2,
+    "of": 100,
+    "share": 0.02,
+    "ci95": [
+     0.0055,
+     0.07001
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 3,
+    "of": 200,
+    "share": 0.015,
+    "ci95": [
+     0.00511,
+     0.04317
+    ]
+   }
+  },
+  {
+   "disturbance": "noise",
+   "strength": 0.01,
+   "unit": "added noise (share of full scale)",
+   "not_judged": 0,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 2,
+    "of": 100,
+    "share": 0.02,
+    "ci95": [
+     0.0055,
+     0.07001
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 6,
+    "of": 200,
+    "share": 0.03,
+    "ci95": [
+     0.01382,
+     0.0639
+    ]
+   }
+  },
+  {
+   "disturbance": "noise",
+   "strength": 0.015,
+   "unit": "added noise (share of full scale)",
+   "not_judged": 39,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 1,
+    "of": 100,
+    "share": 0.01,
+    "ci95": [
+     0.00177,
+     0.05449
+    ]
+   },
+   "false_rejects": {
+    "count": 1,
+    "of": 200,
+    "share": 0.005,
+    "ci95": [
+     0.00088,
+     0.02777
+    ]
+   },
+   "good_to_review": {
+    "count": 18,
+    "of": 200,
+    "share": 0.09,
+    "ci95": [
+     0.05769,
+     0.13777
+    ]
+   }
+  },
+  {
+   "disturbance": "noise",
+   "strength": 0.02,
+   "unit": "added noise (share of full scale)",
+   "not_judged": 450,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 200,
+    "of": 200,
+    "share": 1.0,
+    "ci95": [
+     0.98115,
+     1.0
+    ]
+   }
+  },
+  {
+   "disturbance": "noise",
+   "strength": 0.03,
+   "unit": "added noise (share of full scale)",
+   "not_judged": 450,
+   "missed_defects": {
+    "count": 0,
+    "of": 150,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.02497
+    ]
+   },
+   "unknown_passed": {
+    "count": 0,
+    "of": 100,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.03699
+    ]
+   },
+   "false_rejects": {
+    "count": 0,
+    "of": 200,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01885
+    ]
+   },
+   "good_to_review": {
+    "count": 200,
+    "of": 200,
+    "share": 1.0,
+    "ci95": [
+     0.98115,
+     1.0
+    ]
+   }
+  }
+ ]
+}

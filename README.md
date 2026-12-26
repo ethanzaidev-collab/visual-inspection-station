@@ -4,7 +4,7 @@ Looks at one photo of a stamped plate at a time and decides: pass, reject, or se
 
 > This is a personal demo project on synthetic data. Every picture is drawn by a program in this repository; none comes from a factory. The numbers it produces describe how the system does on these drawings, not on a real line.
 
-Work in progress. Everything described here runs. Results on the held-out test split will be published once the pipeline is frozen; until then there are none, and the numbers the pages show come from the validation parts the limits were chosen on.
+On 5,600 drawn test parts that were locked away until the pipeline was finished, and used once: **none of 2,000 known defects was passed, none of 3,000 good parts was rejected, 4.1% of good parts were sent to a person, and 10 of 600 defects of kinds it had never been shown were passed.** The details, and what they do not say, are under [Results](#results).
 
 ## Run it
 
@@ -39,6 +39,94 @@ For real use, leave out `--demo`, add people with `python -m inspection.accounts
 * **The light or the camera changes.** Eight numbers from every picture are followed with a control chart. When they shift, the station says so, becomes stricter, and has a person look at one in four parts it would pass, until the pictures are normal again.
 * **Someone moves the limits.** Two limits can be moved: how clean a part must look to pass, and how sure the station must be to reject. The page shows what that would have done on parts whose condition is known. Who changed what, and when, is in the log.
 * **A model is retrained from the reviews.** The new version is compared with the one in use on the same 1,020 parts. If it misses one defect more, passes one unknown defect more, or rejects one good part more, it cannot be put in use. Those parts are a split of their own, not the test split.
+
+## Results
+
+All numbers are for model v1 at its calibrated limits. "Passed" means shipped without a person looking.
+
+### The sealed test split
+
+The split was fixed before any model was trained. Training and calibration code refuses to open it. The code was committed, the test was run once on commit `8d92e07`, and nothing was changed afterwards to improve the result.
+
+| | Count | Share | 95% interval |
+|---|---|---|---|
+| Known defects passed | 0 of 2,000 | 0% | 0 to 0.19% |
+| Good parts rejected | 0 of 3,000 | 0% | 0 to 0.13% |
+| Good parts sent to a person | 124 of 3,000 | 4.1% | 3.5 to 4.9% |
+| Known defects sent to a person | 58 of 2,000 | 2.9% | 2.3 to 3.7% |
+| Defects it was never shown, passed | 10 of 600 | 1.7% | 0.9 to 3.0% |
+
+| Defect | Rejected | To a person | Passed |
+|---|---|---|---|
+| Scratch | 387 | 13 | 0 of 400 |
+| Edge chip | 357 | 43 | 0 of 400 |
+| Missing hole | 400 | 0 | 0 of 400 |
+| Stain | 398 | 2 | 0 of 400 |
+| Hole size | 400 | 0 | 0 of 400 |
+| *Never shown:* crack | 124 | 25 | 1 of 150 |
+| *Never shown:* rust | 117 | 32 | 1 of 150 |
+| *Never shown:* swarf | 19 | 131 | 0 of 150 |
+| *Never shown:* dent | 33 | 109 | **8 of 150** |
+
+Shallow dents are the weak spot: they only bend the light a little.
+
+**What these numbers do not say.** Training, validation and test parts come from the same drawing program. Real parts vary in ways it does not draw. The parts also leave a gap around each acceptance limit, because nobody could label a part inside it reliably: about 10% either way for scratches and stains, and wider for hole sizes (drawn within 0.18 mm or beyond 0.45 mm, with the limit at 0.3 mm) and edge chips (none below 1.3 mm, with the limit at 1 mm). Parts that close to a limit are common in a real plant and are not in these numbers. Expect worse on a real line, and measure it there.
+
+Check them yourself, without the pictures: `python -m eval.replay_sealed` judges the stored measurements again. CI does so on every push and fails if a change to the rules would change a number.
+
+### Worse pictures
+
+450 parts of their own (200 good, 150 with a known defect, 100 with an unknown one), drawn again under five disturbances at five strengths, each picture judged alone. Across all 26 settings no known defect was passed, and one good part was rejected.
+
+| Disturbance | Works as usual up to | Stops judging, sends everything to a person, from |
+|---|---|---|
+| Light | 0.8 to 1.25 times the usual | 0.6 times. At 1.5 times about a third is not judged |
+| Blur | 0.6 px | 1.2 px |
+| Rotation | 4° | 10°. At 6° half is not judged |
+| Shift | 20 px (5 mm) | 60 px. At 35 px three quarters are not judged |
+| Noise | 0.01 of full scale | 0.02 |
+
+Between the tested strengths nothing was measured. Every row: `eval/results/robustness-v1.json`.
+
+### Real photographs
+
+Only the comparison with good parts can be tried on other pictures. On circuit boards from [VisA](https://github.com/amazon-science/spot-diff) (Zou et al., 2022, CC BY 4.0), with the same feature network and 678 normal boards to learn from: **90 of 100 defective boards were noticed (83 to 94%), and 8 of 100 normal ones were flagged (4 to 15%), more than the 2% aimed for.** Area under the ROC curve 0.97. Picture size and scoring were adapted on another board type (pcb2: 76 noticed, 3 flagged) before the one run on pcb1. This is a separate experiment, not the station inspecting boards.
+
+### Time
+
+One part after the other, 300 parts, AMD Ryzen 9 7950X 16-Core Processor:
+
+| Threads | Median | 95% within |
+|---|---|---|
+| 1 | 126 ms | 138 ms |
+| 4 | 90 ms | 101 ms |
+| 8 | 91 ms | 106 ms |
+
+The computer was in everyday use at the time; a second run gave medians within 2% of these. Training v1 took about 15 minutes on the same processor, a retraining from reviews about four. No graphics card was used, and no other hardware was tried.
+
+## What can go wrong, and what stops it
+
+* **A model is fooled.** Models only say where something looks odd. Code decides, holes are measured, and a part that looks unlike the good ones goes to a person. That catches most defects no model was shown, not all: see the ten above.
+* **A person teaches it something wrong.** Twelve pitted parts were marked "released as good" and a model was trained from them. The gate refused it: it passed 2 unknown defects where the old one passed none (`eval/poisoned_reviews.py`). The gate can only catch what its 1,020 parts show.
+* **Somebody hides a decision.** Reviews, limits, model changes and log entries can only be added. Each log entry carries the hash of the one before, so an edit in the database file shows. Someone who can rewrite the whole file can also rebuild the chain.
+* **A stranger gets in.** Apart from signing in and a health check, every route needs a role or a key. The table of who may do what is written down twice, in the code and in the tests, and has to cover every route.
+* **A hostile upload.** Size, format and pixel count are checked before anything is unpacked. File names are never used.
+
+Review of this code found, among others, and fixed: good parts rejected wholesale under strong noise; a long faint scratch passed as two short ones; loosened limits making it easier for a worse model to pass the gate; a server error from oversized part numbers; a line page that recomputed the whole shift twice a second; and the exporter writing the builder's file paths into the model files. The tests were tried by breaking the code on purpose in 38 places. Six of those went unnoticed at first. One was a condition that did nothing and was removed; the other five now have tests.
+
+## What leaves this machine
+
+Nothing. The station makes no outgoing connection, and the pages load nothing from elsewhere. Pictures, records and trained models stay in the data folder (`var/`).
+
+## Known limits
+
+* One part, one camera position, one kind of light, all of them drawn.
+* Shallow dents get through (8 of 150). Asking for one step more care would have passed 1 of the 600 unknown defects instead of 10, and sent 12% of good parts to a person instead of 4%.
+* Nothing protects against pictures made to fool it.
+* Pictures and records are kept forever. There is no clean-up, and no limit on how much a machine with a key can send.
+* A stranger who knows a name can lock it out for up to 15 minutes at a time by guessing passwords.
+* No real camera, PLC or factory system was connected.
+* Written for one station and one SQLite file, not for a plant.
 
 ## Train a model
 

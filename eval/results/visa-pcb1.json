@@ -1,0 +1,27 @@
+{
+ "dataset": "VisA pcb1",
+ "license": "CC BY 4.0",
+ "network": "resnet18 stages 1 to 3, unchanged",
+ "trained_on_normal": 678,
+ "limit_chosen_on_held_back_normal": 226,
+ "aimed_at_false_alarms": 0.02,
+ "auroc": 0.9716,
+ "defective_boards_noticed": {
+  "count": 90,
+  "of": 100,
+  "share": 0.9,
+  "ci95": [
+   0.82563,
+   0.94477
+  ]
+ },
+ "normal_boards_flagged": {
+  "count": 8,
+  "of": 100,
+  "share": 0.08,
+  "ci95": [
+   0.04109,
+   0.14998
+  ]
+ }
+}

@@ -2,7 +2,7 @@
   "takt_seconds": 2.0,
   "good_share": 0.85,
   "known_defects": ["scratch", "edge_chip", "missing_hole", "stain", "hole_size"],
-  "unknown_defects": ["paint", "pitting", "scuff"],
+  "unknown_defects": ["crack", "rust", "swarf", "dent"],
   "unknown_share_of_defects": 0.15,
   "dim_light": 0.72,
   "moved_px": [16, -11],

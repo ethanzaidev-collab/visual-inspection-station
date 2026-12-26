@@ -10,6 +10,8 @@ The weights were trained by their authors on ImageNet. No ImageNet picture is in
 
 Building the pages uses Vite, which brings lightningcss (MPL-2.0). It is a build tool: none of it is in this repository or in the built pages.
 
+VisA (Zou et al., "SPot-the-Difference Self-Supervised Pre-training for Anomaly Detection and Segmentation", ECCV 2022, CC BY 4.0) was used for one experiment. None of its pictures is in this repository, only the counts in `eval/results/visa-pcb1.json`.
+
 The method of the anomaly check follows PatchCore (Roth et al., "Towards Total Recall in Industrial Anomaly Detection", CVPR 2022). The code is written for this project.
 
 Why not Ultralytics YOLO, which many job posts name: it is AGPL-3.0, and its publisher states that models trained with it are too. That does not fit an MIT repository, or a client who wants to keep their own code private.
