@@ -9,13 +9,11 @@ from inspection.anomaly import TONE_REACH, Bank, marked_cells, nearest, tone_cel
 from inspection.pipeline import MARKS, STAIN
 
 
-def coreset(feats: np.ndarray, size: int, seed: int = 0) -> np.ndarray:
-    """Greedy farthest-point choice: keeps rare but legitimate looks that a random sample would miss.
+def farthest(feats: np.ndarray, size: int, seed: int = 0) -> np.ndarray:
+    """Which rows a greedy farthest-point choice keeps: rare but legitimate looks that a random sample would miss.
 
     Distances are compared in a 64-number random projection, which is much faster and nearly as good.
     """
-    if len(feats) <= size:
-        return feats
     rng = np.random.default_rng(seed)
     x = torch.from_numpy(feats @ (rng.standard_normal((feats.shape[1], 64)).astype(np.float32) / 8))
     pick = int(rng.integers(len(x)))
@@ -24,7 +22,11 @@ def coreset(feats: np.ndarray, size: int, seed: int = 0) -> np.ndarray:
         nearest = torch.minimum(nearest, ((x - x[pick]) ** 2).sum(1))
         pick = int(nearest.argmax())
         chosen.append(pick)
-    return feats[np.array(chosen)]
+    return np.array(chosen)
+
+
+def coreset(feats: np.ndarray, size: int, seed: int = 0) -> np.ndarray:
+    return feats if len(feats) <= size else feats[farthest(feats, size, seed)]
 
 
 def build(extract, crops, masks, rows, *, size: int, pool: int = 120_000, seed: int = 0) -> Bank:
