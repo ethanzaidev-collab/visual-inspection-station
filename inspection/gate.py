@@ -38,32 +38,50 @@ def tally(judged: list[tuple[str, str]]) -> dict:
     return out
 
 
+WORSE = {
+    "missed_defects": "misses more defects",
+    "unknown_passed": "passes more unknown defects",
+    "false_rejects": "rejects more good parts",
+}
+
+
 def compare(old: Path, new: Path, point: OperatingPoint) -> dict:
     """The new model must be no worse at the limits in use, and none the worse at the calibrated ones either.
 
     Loose limits make models look alike. Without the second look, loosening them would open the gate.
+
+    The validation parts are looked at as well. They hold more known defects than the gate's own parts, and a
+    defect that is missed there is missed, even though the limits were calibrated on them.
     """
     result = _compare_at(old, new, point)
+    result["reasons"] += _worse(old, new, "val", point, "On the validation parts it")
     if point != CALIBRATED:
-        also = _compare_at(old, new, CALIBRATED)
-        result["reasons"] += [f"At the calibrated limits: {r[0].lower()}{r[1:]}" for r in also["reasons"]]
-        result["allowed"] = not result["reasons"]
+        also = _compare_at(old, new, CALIBRATED)["reasons"]
+        also += _worse(old, new, "val", CALIBRATED, "On the validation parts it")
+        result["reasons"] += [f"At the calibrated limits: {r[0].lower()}{r[1:]}" for r in also if r not in result["reasons"]]
+    result["allowed"] = not result["reasons"]
     return result
 
 
-def _compare_at(old: Path, new: Path, point: OperatingPoint) -> dict:
-    a, was = measure(old, "gate", point)
-    b, now = measure(new, "gate", point)
+def _both(old: Path, new: Path, split: str, point: OperatingPoint):
+    (a, was), (b, now) = measure(old, split, point), measure(new, split, point)
     if was.keys() != now.keys():
         raise registry.ModelError("the two models were not measured on the same parts")
-    reasons = []
-    for key, text in (
-        ("missed_defects", "misses more defects"),
-        ("unknown_passed", "passes more unknown defects"),
-        ("false_rejects", "rejects more good parts"),
-    ):
-        if b[key]["count"] > a[key]["count"]:
-            reasons.append(f"It {text}: {b[key]['count']} instead of {a[key]['count']} of {b[key]['of']}.")
+    return a, was, b, now
+
+
+def _worse(old: Path, new: Path, split: str, point: OperatingPoint, it: str) -> list[str]:
+    a, _, b, _ = _both(old, new, split, point)
+    return [
+        f"{it} {text}: {b[key]['count']} instead of {a[key]['count']} of {b[key]['of']}."
+        for key, text in WORSE.items()
+        if b[key]["count"] > a[key]["count"]
+    ]
+
+
+def _compare_at(old: Path, new: Path, point: OperatingPoint) -> dict:
+    a, was, b, now = _both(old, new, "gate", point)
+    reasons = _worse(old, new, "gate", point, "It")
     extra = b["good_to_review"]["count"] - a["good_to_review"]["count"]
     if extra > MORE_REVIEW * b["good_to_review"]["of"]:
         reasons.append(

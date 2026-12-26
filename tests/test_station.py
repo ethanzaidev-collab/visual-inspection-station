@@ -65,15 +65,15 @@ def test_a_restart_remembers_the_operating_point_and_gives_up_training(station, 
 
 @pytest.fixture()
 def variant(station):
-    def make(name, change):
+    def make(name, change, split="gate"):
         base = registry.folder_of("v1")
         folder = station.data / "models" / name
         shutil.copytree(base, folder)
-        parts = registry.seen(base, "gate")
+        parts = registry.seen(base, split)
         change(parts)
         import gzip
 
-        (folder / "seen-gate.json.gz").write_bytes(gzip.compress(json.dumps(parts).encode()))
+        (folder / f"seen-{split}.json.gz").write_bytes(gzip.compress(json.dumps(parts).encode()))
         registry.write_card(folder, {**registry.card_of(base), "name": name, "parent": "v1"})
         return folder
 
@@ -120,6 +120,18 @@ def test_a_worse_model_is_refused_even_by_one_part(station, variant, kind, word)
     with pytest.raises(NotAllowed, match="may not be used"):
         station.activate("v2", "Sven")
     assert station.inspector.name == "v1" and station.store.log()[0]["action"] == "model refused"
+
+
+def test_a_defect_missed_on_the_validation_parts_counts_too(station, variant):
+    """The gate's own parts can look the same while a model has got worse on the larger validation split."""
+    variant("v2", blind_to("scratch", 1), split="val")
+    c = station.compare("v2")
+    assert not c["changed"] and not c["allowed"]
+    assert c["reasons"] == ["On the validation parts it misses more defects: 1 instead of 0 of 750."]
+    station.set_operating_point("Sven", 1.0, 1.0)
+    assert station.compare("v2")["reasons"] == c["reasons"], "the same reason is not given twice"
+    with pytest.raises(NotAllowed, match="may not be used"):
+        station.activate("v2", "Sven")
 
 
 def test_loosening_the_limits_does_not_open_the_gate(station, variant):

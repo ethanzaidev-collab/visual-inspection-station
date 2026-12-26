@@ -53,7 +53,7 @@ something also need the header `X-Station: 1`.
 | `GET /api/inspections/{id}/picture?view=plate\|frame` | everyone | The straightened plate, or the picture as taken |
 | `GET /api/reviews/waiting` | reviewer, supervisor | Parts waiting for a person |
 | `POST /api/inspections/{id}/review` | reviewer, supervisor | `{"good", "kind", "box", "note", "replaces"}`. `replaces` is the id of the review being changed. 409 if someone was faster |
-| `GET /api/operating-point`, `/preview?care=&certainty=` | everyone | Limits in use, and what others would do on the validation parts |
+| `GET /api/operating-point`, `/preview?care=&certainty=` | everyone | Limits in use, and what others would have done on parts of known condition |
 | `PUT /api/operating-point` | supervisor | `{"care", "certainty"}` |
 | `GET /api/models`, `/{name}/comparison` | everyone | Versions, training runs, comparison with the one in use |
 | `POST /api/models` | supervisor | Train a new version from the reviews |

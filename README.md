@@ -38,7 +38,7 @@ For real use, leave out `--demo`, add people with `python -m inspection.accounts
 
 * **The light or the camera changes.** Eight numbers from every picture are followed with a control chart. When they shift, the station says so, becomes stricter, and has a person look at one in four parts it would pass, until the pictures are normal again.
 * **Someone moves the limits.** Two limits can be moved: how clean a part must look to pass, and how sure the station must be to reject. The page shows what that would have done on parts whose condition is known. Who changed what, and when, is in the log.
-* **A model is retrained from the reviews.** The new version is compared with the one in use on the same 1,020 parts. If it misses one defect more, passes one unknown defect more, or rejects one good part more, it cannot be put in use. Those parts are a split of their own, not the test split.
+* **A model is retrained from the reviews.** The new version is compared with the one in use on the same 1,020 parts. If it misses one defect more, passes one unknown defect more, or rejects one good part more, it cannot be put in use. Those parts are a split of their own, not the test split. It must not miss or wrongly reject more of the 1,750 validation parts either.
 
 ## Results
 
@@ -112,7 +112,7 @@ The computer was in everyday use at the time; a second run gave medians within 2
 * **A stranger gets in.** Apart from signing in and a health check, every route needs a role or a key. The table of who may do what is written down twice, in the code and in the tests, and has to cover every route.
 * **A hostile upload.** Size, format and pixel count are checked before anything is unpacked. File names are never used.
 
-Review of this code found, among others, and fixed: good parts rejected wholesale under strong noise; a long faint scratch passed as two short ones; loosened limits making it easier for a worse model to pass the gate; a server error from oversized part numbers; a line page that recomputed the whole shift twice a second; and the exporter writing the builder's file paths into the model files. The tests were tried by breaking the code on purpose in 38 places. Six of those went unnoticed at first. One was a condition that did nothing and was removed; the other five now have tests.
+Review of this code found, among others, and fixed: good parts rejected wholesale under strong noise; a long faint scratch passed as two short ones; loosened limits making it easier for a worse model to pass the gate; a server error from oversized part numbers; a line page that recomputed the whole shift twice a second; and the exporter writing the builder's file paths into the model files. The tests were tried by breaking the code on purpose in 38 places. Six of those went unnoticed at first. One was a condition that did nothing and was removed; the other five now have tests. While filming the demo, a retrained model passed the gate although it missed one validation scratch more than the old one; the gate now looks at those parts too.
 
 ## What leaves this machine
 
