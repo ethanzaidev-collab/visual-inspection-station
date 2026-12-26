@@ -1,0 +1,14 @@
+{
+ "2%": {
+  "limit": 1.638817548751831,
+  "found_on_validation": 0.5285
+ },
+ "5%": {
+  "limit": 0.9963532090187073,
+  "found_on_validation": 0.6749
+ },
+ "10%": {
+  "limit": 0.6060694456100464,
+  "found_on_validation": 0.7738
+ }
+}

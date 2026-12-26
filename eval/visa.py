@@ -103,8 +103,8 @@ def reader(threads: int):
     return cells
 
 
-def unusual(cells: np.ndarray, bank: np.ndarray) -> float:
-    return float(np.sort(nearest(cells, bank))[-CELLS:].mean())
+def unusual(cells: np.ndarray, bank: np.ndarray, spots: int = CELLS) -> float:
+    return float(np.sort(nearest(cells, bank))[-spots:].mean())
 
 
 @dataclass
@@ -132,22 +132,27 @@ def learn(cells, good: np.ndarray, seed: int) -> Memory:
     Each good picture is scored against the memory without its own cells, as a new picture would be. Holding a
     quarter back for the limit, as the first version did, wastes pictures and leaves the limit to 200 scores.
     """
+    return remember([lambda p=p: cells(p) for p in good], np.arange(len(good)), seed)
+
+
+def remember(readers, part: np.ndarray, seed: int = 0, spots: int = CELLS) -> Memory:
+    """As ``learn``. ``readers`` give the cells of one picture each; pictures of the same ``part`` are left out together."""
     from training.bank import farthest  # needs PyTorch; the table and its tests do not
 
     rng = np.random.default_rng(seed)
     pool, owner = [], []
-    for i, picture in enumerate(good):
-        f = cells(picture)
-        take = min(len(f), POOL // len(good))
+    for i, read in enumerate(readers):
+        f = read()
+        take = min(len(f), POOL // len(readers))
         pool.append(f[rng.choice(len(f), take, replace=False)])
-        owner.append(np.full(take, i))
+        owner.append(np.full(take, part[i]))
     pool, owner = np.concatenate(pool), np.concatenate(owner)
     if len(pool) > BANK:
         keep = farthest(pool, BANK, seed)
         pool, owner = pool[keep], owner[keep]
-    if len(good) < 2:
+    if len(readers) < 2:
         return Memory(pool, None, None)
-    alone = [unusual(cells(picture), pool[owner != i]) for i, picture in enumerate(good)]
+    alone = [unusual(read(), pool[owner != part[i]], spots) for i, read in enumerate(readers)]
     return Memory(pool, *conformal(alone, FALSE_ALARMS))
 
 
