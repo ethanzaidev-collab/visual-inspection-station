@@ -1,0 +1,243 @@
+{
+ "dataset": "VisA",
+ "kind": "capsules",
+ "license": "CC BY 4.0",
+ "adapted_on_this_kind": false,
+ "method": {
+  "picture_px": [
+   896,
+   672
+  ],
+  "tiles": 4,
+  "cells_in_score": 20,
+  "memory": 6000,
+  "network": "resnet18 stages 1 to 3, unchanged",
+  "aimed_at_false_alarms": 0.02
+ },
+ "test_pictures": {
+  "normal": 60,
+  "anomalous": 100
+ },
+ "all_good_pictures": {
+  "good_pictures": 542,
+  "auroc": 0.897,
+  "promise": 0.02,
+  "noticed": {
+   "count": 41,
+   "of": 100,
+   "share": 0.41,
+   "ci95": [
+    0.31867,
+    0.50799
+   ]
+  },
+  "flagged": {
+   "count": 1,
+   "of": 60,
+   "share": 0.01667,
+   "ci95": [
+    0.00295,
+    0.08855
+   ]
+  }
+ },
+ "few_good_pictures": [
+  {
+   "good_pictures": 1,
+   "runs": [
+    {
+     "auroc": 0.6392
+    },
+    {
+     "auroc": 0.5793
+    },
+    {
+     "auroc": 0.4597
+    },
+    {
+     "auroc": 0.6272
+    },
+    {
+     "auroc": 0.4713
+    }
+   ]
+  },
+  {
+   "good_pictures": 5,
+   "runs": [
+    {
+     "auroc": 0.7612,
+     "noticed": 32,
+     "flagged": 5,
+     "promise": 0.1667
+    },
+    {
+     "auroc": 0.7515,
+     "noticed": 25,
+     "flagged": 2,
+     "promise": 0.1667
+    },
+    {
+     "auroc": 0.7598,
+     "noticed": 28,
+     "flagged": 1,
+     "promise": 0.1667
+    },
+    {
+     "auroc": 0.7513,
+     "noticed": 65,
+     "flagged": 19,
+     "promise": 0.1667
+    },
+    {
+     "auroc": 0.7965,
+     "noticed": 43,
+     "flagged": 4,
+     "promise": 0.1667
+    }
+   ]
+  },
+  {
+   "good_pictures": 10,
+   "runs": [
+    {
+     "auroc": 0.781,
+     "noticed": 45,
+     "flagged": 3,
+     "promise": 0.0909
+    },
+    {
+     "auroc": 0.7977,
+     "noticed": 48,
+     "flagged": 2,
+     "promise": 0.0909
+    },
+    {
+     "auroc": 0.7962,
+     "noticed": 25,
+     "flagged": 1,
+     "promise": 0.0909
+    },
+    {
+     "auroc": 0.7785,
+     "noticed": 35,
+     "flagged": 1,
+     "promise": 0.0909
+    },
+    {
+     "auroc": 0.7853,
+     "noticed": 54,
+     "flagged": 6,
+     "promise": 0.0909
+    }
+   ]
+  },
+  {
+   "good_pictures": 20,
+   "runs": [
+    {
+     "auroc": 0.8283,
+     "noticed": 12,
+     "flagged": 0,
+     "promise": 0.0476
+    },
+    {
+     "auroc": 0.822,
+     "noticed": 38,
+     "flagged": 3,
+     "promise": 0.0476
+    },
+    {
+     "auroc": 0.8158,
+     "noticed": 4,
+     "flagged": 0,
+     "promise": 0.0476
+    },
+    {
+     "auroc": 0.7788,
+     "noticed": 38,
+     "flagged": 2,
+     "promise": 0.0476
+    },
+    {
+     "auroc": 0.8303,
+     "noticed": 1,
+     "flagged": 0,
+     "promise": 0.0476
+    }
+   ]
+  },
+  {
+   "good_pictures": 50,
+   "runs": [
+    {
+     "auroc": 0.8315,
+     "noticed": 19,
+     "flagged": 0,
+     "promise": 0.02
+    },
+    {
+     "auroc": 0.8522,
+     "noticed": 31,
+     "flagged": 1,
+     "promise": 0.02
+    },
+    {
+     "auroc": 0.8518,
+     "noticed": 33,
+     "flagged": 1,
+     "promise": 0.02
+    },
+    {
+     "auroc": 0.8308,
+     "noticed": 44,
+     "flagged": 2,
+     "promise": 0.02
+    },
+    {
+     "auroc": 0.8573,
+     "noticed": 38,
+     "flagged": 1,
+     "promise": 0.02
+    }
+   ]
+  },
+  {
+   "good_pictures": 100,
+   "runs": [
+    {
+     "auroc": 0.857,
+     "noticed": 7,
+     "flagged": 0,
+     "promise": 0.02
+    },
+    {
+     "auroc": 0.8735,
+     "noticed": 37,
+     "flagged": 1,
+     "promise": 0.02
+    },
+    {
+     "auroc": 0.874,
+     "noticed": 40,
+     "flagged": 2,
+     "promise": 0.02
+    },
+    {
+     "auroc": 0.8682,
+     "noticed": 33,
+     "flagged": 1,
+     "promise": 0.02
+    },
+    {
+     "auroc": 0.8762,
+     "noticed": 27,
+     "flagged": 0,
+     "promise": 0.02
+    }
+   ]
+  }
+ ],
+ "commit": "ac76ba0",
+ "run_at": "2026-12-26T04:56:45+00:00"
+}

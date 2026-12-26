@@ -92,7 +92,41 @@ Between the tested strengths nothing was measured. Every row: `eval/results/robu
 
 ### Real photographs
 
-Only the comparison with good parts can be tried on other pictures. On circuit boards from [VisA](https://github.com/amazon-science/spot-diff) (Zou et al., 2022, CC BY 4.0), with the same feature network and 678 normal boards to learn from: **90 of 100 defective boards were noticed (83 to 94%), and 8 of 100 normal ones were flagged (4 to 15%), more than the 2% aimed for.** Area under the ROC curve 0.97. Picture size and scoring were adapted on another board type (pcb2: 76 noticed, 3 flagged) before the one run on pcb1. This is a separate experiment, not the station inspecting boards.
+Only the comparison with good parts can be tried on other pictures; the station itself knows one plate. It was tried on [VisA](https://github.com/amazon-science/spot-diff) (Zou et al., 2022, CC BY 4.0), photographs of twelve kinds of object, learning from normal pictures only. The method was adapted on two kinds of circuit board, committed (`ac76ba0`), and run once on the other ten.
+
+**On the ten it had not seen, it noticed 643 of 1,000 defective objects (61 to 67%) and flagged 9 of 762 normal ones (0.6 to 2.2%; it aims for 2%).** False alarms stay where they should. Defects do not all show: from 95 of 100 on chewing gum to 26 of 100 on small loose macaroni. So this check alone is not enough for a line. It is a net under the trained defect network, and whether it holds has to be measured on your parts.
+
+| Object | Good pictures | AUROC | Defective noticed | Normal flagged |
+|---|---|---|---|---|
+| candle | 900 | 0.947 | 63 of 100 | 0 of 100 |
+| capsules | 542 | 0.897 | 41 of 100 | 1 of 60 |
+| cashew | 450 | 0.908 | 61 of 100 | 0 of 50 |
+| chewinggum | 453 | 0.985 | 95 of 100 | 0 of 50 |
+| fryum | 450 | 0.953 | 67 of 100 | 0 of 50 |
+| macaroni1 | 900 | 0.905 | 28 of 100 | 3 of 100 |
+| macaroni2 | 900 | 0.780 | 26 of 100 | 1 of 100 |
+| pcb3 | 905 | 0.975 | 80 of 100 | 3 of 101 |
+| pcb4 | 904 | 0.996 | 90 of 100 | 1 of 101 |
+| pipe_fryum | 450 | 0.998 | 92 of 100 | 0 of 50 |
+| **The 10 it had not seen** | | 0.935 | 643 of 1000 (64.3%) | 9 of 762 (1.2%) |
+| pcb1 | 904 | 0.972 | 87 of 100 | 6 of 100 |
+| pcb2 | 901 | 0.946 | 77 of 100 | 4 of 100 |
+| The two it was adapted on | | 0.959 | 164 of 200 (82.0%) | 10 of 200 (5.0%) |
+
+**How many good pictures does it take?** For each of the ten kinds, so many good pictures were drawn at random, five times over.
+
+| Good pictures | AUROC | Defective noticed | Middle half of the runs | Normal flagged | Promised at most |
+|---|---|---|---|---|---|
+| 1 | 0.796 | no limit can be set | | | |
+| 5 | 0.869 | 65% | 41% to 92% | 13.3% | 16.7% |
+| 10 | 0.890 | 59% | 36% to 80% | 5.6% | 9.1% |
+| 20 | 0.902 | 55% | 32% to 77% | 4.0% | 4.8% |
+| 50 | 0.918 | 48% | 18% to 69% | 0.7% | 2.0% |
+| 100 | 0.927 | 57% | 34% to 81% | 1.6% | 2.0% |
+
+Telling good from bad improves slowly after 10 to 20 pictures. The limit is the weak point: with so few pictures it depends on which ones were drawn, and below about 50 a false-alarm rate of 2% cannot be promised at all. "Promised at most" is what the method guarantees when new pictures resemble the old ones; the measured rates kept it on average.
+
+An earlier version was reported here on pcb1 alone: 90 of 100 noticed, 8 flagged (`eval/results/visa-pcb1.json`). That was a kind it does well on, and said too little. Since then the limit is found without setting pictures aside, and pcb1 counts as a kind the method was adapted on. Raw results are in `eval/results/visa/`; `python -m eval.visa` prints these tables.
 
 ### Time
 
@@ -152,6 +186,7 @@ The pages are built from `web/` with `npm ci && npm run build`. The result is co
 ## Known limits
 
 * One part, one camera position, one kind of light, all of them drawn.
+* On real photographs, the comparison with good parts missed about a third of the defects, and most of them on some kinds of object.
 * Shallow dents get through (8 of 150). Asking for one step more care would have passed 1 of the 600 unknown defects instead of 10, and sent 12% of good parts to a person instead of 4%.
 * Nothing protects against pictures made to fool it.
 * Pictures and records are kept forever. There is no clean-up, and no limit on how much a machine with a key can send.
@@ -165,7 +200,7 @@ What changes, from least to most work:
 
 1. **Acceptance limits.** `config/part.json` holds the longest scratch, the largest stain, the deepest chip and the hole tolerance. Changing them needs no new model as long as the defects stay the same kind. Measure again afterwards: the test parts were drawn around the present limits.
 2. **Another flat plate with holes.** Size, corner radius and hole positions are in the same file. The models have to be trained again.
-3. **Your own photographs.** This is the real work, and it is not done here. The training code takes its pictures from the drawing program, which knows the outline of every defect. For a real line that has to be replaced by a loader for photographs of good parts, and of defects with their outlines marked. A few hundred good parts under the final light and camera come first, because the comparison with good parts needs no defects.
+3. **Your own photographs.** This is the real work, and it is not done here. The training code takes its pictures from the drawing program, which knows the outline of every defect. For a real line that has to be replaced by a loader for photographs of good parts, and of defects with their outlines marked. Good parts under the final light and camera come first, because the comparison with good parts needs no defects: at least 50, better a few hundred ([why](#real-photographs)).
 4. **Another shape.** Finding and straightening the part assumes a rectangular plate, lighter than the belt. Other shapes need their own `inspection/locate.py`.
 5. **Your line.** A camera or controller sends each picture to one HTTP address and gets the verdict back ([docs/api.md](docs/api.md)). Moving the part off the belt is up to the controller.
 

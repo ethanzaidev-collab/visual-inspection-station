@@ -16,7 +16,7 @@ Computer Vision Developer (personal demo project, built end to end)
 
 ## Description
 
-Checks a photo of every part on the line: pass, reject, or ask a person. Defects are marked and measured; code, not a model, applies your limits. Most defects of types it never saw are flagged for a person. If light or camera drifts, it raises an alarm and gets stricter. Reviews retrain it, and a worse model is refused. Sealed test on 5,600 synthetic parts: 0 of 2,000 known defects missed, 0 of 3,000 good parts rejected, 4.1% sent to a person, 10 of 600 unseen defects passed. Runs on a normal PC, no GPU or cloud. 316 automated tests. Personal demo, synthetic data.
+Checks a photo of every part on the line: pass, reject, or ask a person. Defects are marked and measured; code, not a model, applies your limits. Most defects of types it never saw are flagged for a person. If light or camera drifts, it raises an alarm and gets stricter. Reviews retrain it, and a worse model is refused. Sealed test on 5,600 synthetic parts: 0 of 2,000 known defects missed, 0 of 3,000 good parts rejected, 4.1% sent to a person, 10 of 600 unseen defects passed. Runs on a normal PC, no GPU or cloud. 322 automated tests. Personal demo, synthetic data.
 
 (570 characters, plain text)
 
@@ -45,7 +45,7 @@ Too long for the portfolio form. For a proposal, a cover letter or a profile tha
 
 **Solution.** I built an inspection station for a stamped plate with five holes. A small network trained from scratch marks scratches, chips and stains; holes are measured in millimetres; and a comparison with good parts catches what looks like neither. Code applies the acceptance limits and gives one of three verdicts. Whatever is uncertain, too close to a limit, or unlike any good part goes to a person, whose decision is recorded under their name. Control charts watch every picture: when the light or the camera changes, the station raises an alarm, turns stricter and has a person spot-check parts it would pass. A supervisor moves the limits while seeing what each position costs. Reviews can retrain the model, and the new one is refused if it misses one defect more than the old. Roles, a tamper-evident log, shift reports and one HTTP call for a camera are included.
 
-**Result.** On 5,600 drawn test parts, locked away until the pipeline was finished and used once: 0 of 2,000 known defects missed (95% interval up to 0.19%), 0 of 3,000 good parts rejected (up to 0.13%), 4.1% of good parts sent to a person, and 10 of 600 defects of kinds it was never shown passed, 8 of them shallow dents. About a tenth of a second per part on a desktop processor. On real photographs of circuit boards (VisA), the comparison with good parts alone noticed 90 of 100 defective boards and flagged 8 of 100 normal ones.
+**Result.** On 5,600 drawn test parts, locked away until the pipeline was finished and used once: 0 of 2,000 known defects missed (95% interval up to 0.19%), 0 of 3,000 good parts rejected (up to 0.13%), 4.1% of good parts sent to a person, and 10 of 600 defects of kinds it was never shown passed, 8 of them shallow dents. About a tenth of a second per part on a desktop processor. On real photographs of ten kinds of object it had not been adapted to (VisA), the comparison with good parts alone noticed 64% of the defective ones and flagged 1.2% of the normal ones, so on a real line it backs up a trained defect network rather than replacing it.
 
 **Stack.** Python, PyTorch, ONNX Runtime, NumPy, SciPy, FastAPI, SQLite, Svelte, TypeScript.
 

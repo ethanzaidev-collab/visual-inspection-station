@@ -78,3 +78,11 @@ def test_the_table_adds_up(monkeypatch, tmp_path):
     text = visa.table()
     assert "| **The 2 it had not seen** | | 0.900 | 14 of 20 (70.0%) | 2 of 40 (5.0%) |" in text
     assert "| 5 | 0.800 | 50% | 50% to 50% | 5.0% | 10.0% |" in text and "| 1 | 0.800 | no limit can be set" in text
+
+
+def test_the_readme_shows_what_was_measured():
+    text = (visa.ROOT / "README.md").read_text()
+    for part in visa.table().split("\n\n"):
+        assert part in text
+    results = [json.loads((visa.OUT / f"{k}.json").read_text()) for k in visa.KINDS]
+    assert len({r["commit"] for r in results}) == 1, "all from one frozen state"

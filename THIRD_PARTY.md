@@ -10,7 +10,7 @@ The weights were trained by their authors on ImageNet. No ImageNet picture is in
 
 Building the pages uses Vite, which brings lightningcss (MPL-2.0). It is a build tool: none of it is in this repository or in the built pages.
 
-VisA (Zou et al., "SPot-the-Difference Self-Supervised Pre-training for Anomaly Detection and Segmentation", ECCV 2022, CC BY 4.0) was used for one experiment. None of its pictures is in this repository, only the counts in `eval/results/visa-pcb1.json`.
+VisA (Zou et al., "SPot-the-Difference Self-Supervised Pre-training for Anomaly Detection and Segmentation", ECCV 2022, CC BY 4.0) was used for one experiment. None of its pictures is in this repository, only the counts in `eval/results/visa-pcb1.json` and `eval/results/visa/`.
 
 The method of the anomaly check follows PatchCore (Roth et al., "Towards Total Recall in Industrial Anomaly Detection", CVPR 2022). The code is written for this project.
 
